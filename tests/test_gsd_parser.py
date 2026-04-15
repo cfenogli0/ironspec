@@ -386,7 +386,7 @@ class TestSupersedes:
 class TestSmokeIntegration:
     """Smoke test: parse this project's actual .planning/ directory."""
 
-    def test_parse_actual_planning_directory(self):
+    def test_parse_actual_planning_directory(self, tmp_path: Path):
         """parse_gsd_project() on this project's actual .planning/ directory returns nodes without errors."""
         from ironspec.parsers.gsd import parse_gsd_project
 
@@ -395,7 +395,9 @@ class TestSmokeIntegration:
         if not planning.exists():
             pytest.skip("No .planning/ directory in project root")
 
-        nodes = parse_gsd_project(project_root)
+        # Use a temp registry to avoid polluting project with stale registry
+        temp_registry = tmp_path / "test-registry.json"
+        nodes = parse_gsd_project(project_root, registry_path=temp_registry)
         assert len(nodes) > 0
 
         # Should have at least a SpecNode

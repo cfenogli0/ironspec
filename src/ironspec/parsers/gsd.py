@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Optional
 
 from ironspec.io.frontmatter import read_frontmatter
 from ironspec.models import (
@@ -16,6 +17,7 @@ from ironspec.models import (
     SpecNode,
 )
 from ironspec.models.warnings import ParseWarning
+from ironspec.parsers._plan import parse_plan_file
 from ironspec.parsers._registry import Registry, create_raw_import, file_checksum
 from ironspec.parsers._roadmap import (
     _pad_phase_number,
@@ -112,8 +114,16 @@ _GOVERNANCE_KEYWORDS = re.compile(
 )
 
 
-def parse_gsd_project(root: Path) -> list:
+def parse_gsd_project(
+    root: Path,
+    registry_path: Optional[Path] = None,
+) -> list:
     """Parse a full GSD .planning/ directory into an IR node tree.
+
+    Args:
+        root: Project root directory containing .planning/
+        registry_path: Path to the registry JSON file for supersedes detection.
+            Defaults to root/.planning/.ironspec-registry.json.
 
     Returns flat list of all nodes: SpecNode, PhaseNodes, PlanNodes,
     TaskNodes, ContextNodes, ResearchNodes, and raw import ContextNodes.
@@ -122,23 +132,44 @@ def parse_gsd_project(root: Path) -> list:
     phases_dir = planning / "phases"
     roadmap_path = planning / "ROADMAP.md"
 
+    if registry_path is None:
+        registry_path = planning / ".ironspec-registry.json"
+
+    # Load registry for supersedes detection (D-16, D-17)
+    registry = Registry.load(registry_path)
+
     project_slug = _project_slug(root)
     nodes = []
     all_warnings: list[ParseWarning] = []
+    phase_entries = []
 
     # Parse ROADMAP.md
+    roadmap_raw_import = None
     if roadmap_path.is_file():
-        raw_import = create_raw_import(roadmap_path, project_slug, str(roadmap_path.relative_to(root)))
-        nodes.append(raw_import)
+        rel_path = str(roadmap_path.relative_to(root))
+        current_checksum = file_checksum(roadmap_path)
+
+        if not registry.has_changed(rel_path, current_checksum):
+            # Unchanged - reuse existing node IDs
+            roadmap_raw_import_id = registry.get(rel_path)["node_id"]
+        else:
+            # Changed or new - create raw import
+            raw_import = create_raw_import(roadmap_path, project_slug, rel_path)
+            nodes.append(raw_import)
+            roadmap_raw_import = raw_import
+            roadmap_raw_import_id = raw_import.id
+
+            # Check for supersedes
+            prior = registry.get(rel_path)
+            # Registry update
+            registry.update(rel_path, raw_import.id, current_checksum)
 
         fm, body = read_frontmatter(roadmap_path)
         title = fm.get("title", "")
         if not title:
-            # Extract title from first H1 heading
             h1_match = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
             title = h1_match.group(1).strip() if h1_match else root.name
 
-        # Update project_slug from title
         project_slug = _project_slug(root, title)
 
         overview = extract_overview(body)
@@ -151,7 +182,6 @@ def parse_gsd_project(root: Path) -> list:
         if milestones:
             context_parts.append(f"Milestones:\n{milestones}")
 
-        # Build acceptance criteria from phase goals
         criteria = []
         for pe in phase_entries:
             sc = pe.get("success_criteria", [])
@@ -178,7 +208,7 @@ def parse_gsd_project(root: Path) -> list:
             source_tool="gsd",
             source_file=str(roadmap_path.relative_to(root)),
             imported_at=datetime.now(timezone.utc),
-            derived_from=raw_import.id,
+            derived_from=roadmap_raw_import_id,
             acceptance_criteria=criteria,
             extensions={
                 "tool": "gsd",
@@ -189,6 +219,7 @@ def parse_gsd_project(root: Path) -> list:
             },
         )
     else:
+        roadmap_raw_import_id = None
         spec_node = SpecNode(
             id=f"gsd-{project_slug}-spec",
             title=root.name,
@@ -229,20 +260,49 @@ def parse_gsd_project(root: Path) -> list:
                 continue
 
             rel_path = str(f.relative_to(root))
+            current_checksum = file_checksum(f)
+
+            # Supersedes check (D-16)
+            if not registry.has_changed(rel_path, current_checksum):
+                # Unchanged file - reuse existing node IDs, skip re-parse
+                prior_entry = registry.get(rel_path)
+                if prior_entry:
+                    phase_children.append(prior_entry["node_id"])
+                continue
+
+            # Changed or new file - create raw import
             raw = create_raw_import(f, project_slug, rel_path)
             nodes.append(raw)
 
+            # Check for prior entry (for supersedes link)
+            prior_entry = registry.get(rel_path)
+            prior_node_id = prior_entry["node_id"] if prior_entry else None
+
             if node_type == "plan":
-                # Store raw import ID for plan files; PlanNode construction
-                # is handled by parse_plan_file (wired in plan 03-02)
-                phase_children.append(raw.id)
+                # Parse PLAN.md into PlanNode + TaskNodes
+                plan_node, task_nodes, plan_warnings = parse_plan_file(
+                    f, project_slug, padded, raw.id
+                )
+
+                # Set supersedes on new plan node if prior entry exists
+                if prior_node_id:
+                    plan_node.supersedes = prior_node_id
+
+                nodes.append(plan_node)
+                nodes.extend(task_nodes)
+                phase_children.append(plan_node.id)
+                all_warnings.extend(plan_warnings)
+
+                # Update registry with plan node ID
+                registry.update(rel_path, plan_node.id, current_checksum)
                 continue
 
             fm, body = read_frontmatter(f)
 
             if node_type == "research":
+                node_id = f"gsd-{project_slug}-research-{padded}-{f.stem}"
                 rn = ResearchNode(
-                    id=f"gsd-{project_slug}-research-{padded}-{f.stem}",
+                    id=node_id,
                     title=fm.get("title", f"Research: {f.stem}"),
                     schema_version=CURRENT_SCHEMA_VERSION,
                     type="research",
@@ -251,6 +311,7 @@ def parse_gsd_project(root: Path) -> list:
                     source_file=rel_path,
                     imported_at=datetime.now(timezone.utc),
                     derived_from=raw.id,
+                    supersedes=prior_node_id,
                     content=body,
                     domain=fm.get("domain", ""),
                     extensions={
@@ -263,9 +324,12 @@ def parse_gsd_project(root: Path) -> list:
                 )
                 nodes.append(rn)
                 phase_children.append(rn.id)
+                registry.update(rel_path, node_id, current_checksum)
+
             elif node_type == "context":
+                node_id = f"gsd-{project_slug}-context-{padded}-{f.stem}"
                 cn = ContextNode(
-                    id=f"gsd-{project_slug}-context-{padded}-{f.stem}",
+                    id=node_id,
                     title=fm.get("title", f"Context: {f.stem}"),
                     schema_version=CURRENT_SCHEMA_VERSION,
                     type="context",
@@ -274,6 +338,7 @@ def parse_gsd_project(root: Path) -> list:
                     source_file=rel_path,
                     imported_at=datetime.now(timezone.utc),
                     derived_from=raw.id,
+                    supersedes=prior_node_id,
                     content=body,
                     extensions={
                         "tool": "gsd",
@@ -285,6 +350,7 @@ def parse_gsd_project(root: Path) -> list:
                 )
                 nodes.append(cn)
                 phase_children.append(cn.id)
+                registry.update(rel_path, node_id, current_checksum)
 
                 # Check for governance keywords (PARS-08)
                 if _GOVERNANCE_KEYWORDS.search(body):
@@ -309,6 +375,9 @@ def parse_gsd_project(root: Path) -> list:
                 if isinstance(c, str):
                     phase_sc.append(AcceptanceCriterion(description=c, verifiable=True))
 
+        derived_from = roadmap_raw_import_id if roadmap_path.is_file() else None
+        source_tool = "gsd" if derived_from else "native"
+
         phase_node = PhaseNode(
             id=phase_id,
             title=phase_entry["title"] if phase_entry else phase_slug,
@@ -316,10 +385,10 @@ def parse_gsd_project(root: Path) -> list:
             type="phase",
             status=phase_entry.get("status", "draft") if phase_entry else "draft",
             goal=phase_goal,
-            source_tool="gsd",
+            source_tool=source_tool,
             source_file=str(phase_dir.relative_to(root)),
             imported_at=datetime.now(timezone.utc),
-            derived_from=raw_import.id if roadmap_path.is_file() else None,
+            derived_from=derived_from,
             children=phase_children,
             acceptance_criteria=phase_sc,
             extensions={
@@ -331,21 +400,15 @@ def parse_gsd_project(root: Path) -> list:
             },
             parse_warnings=[w.model_dump() for w in phase_warnings],
         )
-        # Fix derived_from for phases without roadmap
-        if not roadmap_path.is_file():
-            phase_node = PhaseNode(
-                **{
-                    **phase_node.model_dump(),
-                    "source_tool": "native",
-                    "derived_from": None,
-                }
-            )
 
         nodes.append(phase_node)
         spec_children.append(phase_id)
 
     spec_node.children = spec_children
     nodes.append(spec_node)
+
+    # Save registry after parse
+    registry.save(registry_path)
 
     return nodes
 
@@ -355,7 +418,6 @@ def parse_gsd_phase(phase_dir: Path) -> list:
 
     Used for incremental re-parse. Does not create SpecNode.
     """
-    # Determine project root (grandparent of phase dir: phases/ -> .planning/ -> root)
     root = phase_dir.parent.parent.parent
     project_slug = _project_slug(root)
 
@@ -383,7 +445,13 @@ def parse_gsd_phase(phase_dir: Path) -> list:
         nodes.append(raw)
 
         if node_type == "plan":
-            phase_children.append(raw.id)
+            # Parse PLAN.md into PlanNode + TaskNodes
+            plan_node, task_nodes, _ = parse_plan_file(
+                f, project_slug, padded, raw.id
+            )
+            nodes.append(plan_node)
+            nodes.extend(task_nodes)
+            phase_children.append(plan_node.id)
             continue
 
         fm, body = read_frontmatter(f)
