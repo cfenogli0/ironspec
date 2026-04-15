@@ -230,5 +230,179 @@ class TestParsePlanFile:
 
 # ---------------------------------------------------------------------------
 # Task 2: Full parser integration and supersedes chain tests
-# (These will be added in Task 2)
 # ---------------------------------------------------------------------------
+
+
+class TestFullParserIntegration:
+    """Tests for parse_gsd_project() with PLAN.md integration."""
+
+    def test_parse_returns_plan_and_task_nodes(self, gsd_project_tree: Path):
+        """parse_gsd_project() returns PlanNodes and TaskNodes in the flat node list."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        nodes = parse_gsd_project(gsd_project_tree)
+        types = [n.type for n in nodes]
+        assert "plan" in types, "Should have PlanNodes"
+        assert "task" in types, "Should have TaskNodes"
+
+    def test_phase_node_children_include_plan_ids(self, gsd_project_tree: Path):
+        """PhaseNode.children includes PlanNode IDs after full parse."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        nodes = parse_gsd_project(gsd_project_tree)
+        phase_nodes = [n for n in nodes if n.type == "phase"]
+        plan_nodes = [n for n in nodes if n.type == "plan"]
+
+        # Phase 1 should have PlanNode IDs in children
+        phase1 = next(p for p in phase_nodes if "01" in p.id)
+        plan_ids = [p.id for p in plan_nodes]
+
+        # At least one PlanNode ID should be in phase1.children
+        plan_in_children = [c for c in phase1.children if c in plan_ids]
+        assert len(plan_in_children) > 0, "PhaseNode.children should contain PlanNode IDs"
+
+    def test_total_node_count(self, gsd_project_tree: Path):
+        """parse_gsd_project returns expected node count."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        nodes = parse_gsd_project(gsd_project_tree)
+        # At minimum: 1 SpecNode + 2 PhaseNodes + 1 PlanNode + 2 TaskNodes
+        # + raw imports + ContextNode + ResearchNode
+        assert len(nodes) >= 10
+
+    def test_task_nodes_have_correct_derived_from(self, gsd_project_tree: Path):
+        """TaskNodes should have derived_from pointing to raw import ID."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        nodes = parse_gsd_project(gsd_project_tree)
+        task_nodes = [n for n in nodes if n.type == "task"]
+        raw_import_ids = [
+            n.id for n in nodes
+            if n.type == "context"
+            and isinstance(n.extensions, dict)
+            and n.extensions.get("data", {}).get("raw_import")
+        ]
+        for tn in task_nodes:
+            assert tn.derived_from in raw_import_ids, (
+                f"TaskNode {tn.id} derived_from should be a raw import ID"
+            )
+
+
+class TestSupersedes:
+    """Tests for the supersedes chain in parse_gsd_project."""
+
+    def test_idempotent_reparse_unchanged(self, gsd_project_tree: Path):
+        """Second parse of unchanged project does not create new nodes when registry exists."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        registry_path = gsd_project_tree / ".planning" / ".ironspec-registry.json"
+
+        # First parse - creates registry
+        nodes1 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+        assert registry_path.exists()
+
+        # Second parse - should skip unchanged files
+        nodes2 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+
+        # Node counts should be the same or fewer (no duplicate nodes)
+        # The key invariant: no new raw imports created for unchanged files
+        raw1 = [n for n in nodes1 if n.type == "context" and isinstance(n.extensions, dict) and n.extensions.get("data", {}).get("raw_import")]
+        raw2 = [n for n in nodes2 if n.type == "context" and isinstance(n.extensions, dict) and n.extensions.get("data", {}).get("raw_import")]
+        assert len(raw2) == 0, "No new raw imports should be created for unchanged files"
+
+    def test_modified_file_creates_supersedes(self, gsd_project_tree: Path):
+        """Modified PLAN.md creates new nodes with supersedes pointing to prior node IDs."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        registry_path = gsd_project_tree / ".planning" / ".ironspec-registry.json"
+
+        # First parse
+        nodes1 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+        plan_nodes1 = [n for n in nodes1 if n.type == "plan"]
+
+        # Modify a PLAN.md file
+        plan_file = gsd_project_tree / ".planning" / "phases" / "01-foundation" / "01-01-PLAN.md"
+        content = plan_file.read_text()
+        plan_file.write_text(content + "\n<!-- modified -->\n")
+
+        # Second parse
+        nodes2 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+        plan_nodes2 = [n for n in nodes2 if n.type == "plan"]
+
+        # New plan node should have supersedes pointing to prior plan node
+        modified_plans = [n for n in plan_nodes2 if n.supersedes is not None]
+        assert len(modified_plans) > 0, "Modified file should create node with supersedes"
+
+        # The supersedes target should be the old node ID
+        old_plan_ids = [n.id for n in plan_nodes1]
+        for mp in modified_plans:
+            assert mp.supersedes in old_plan_ids, (
+                f"Supersedes {mp.supersedes} should point to a prior node ID"
+            )
+
+    def test_supersedes_on_new_node_not_old(self, gsd_project_tree: Path):
+        """Supersedes link is set on the NEW node, not the old one."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        registry_path = gsd_project_tree / ".planning" / ".ironspec-registry.json"
+
+        # First parse
+        nodes1 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+
+        # Modify a file
+        ctx_file = gsd_project_tree / ".planning" / "phases" / "01-foundation" / "01-CONTEXT.md"
+        content = ctx_file.read_text()
+        ctx_file.write_text(content + "\n<!-- updated -->\n")
+
+        # Second parse
+        nodes2 = parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+
+        # Old nodes from first parse should NOT have supersedes set
+        for n in nodes1:
+            if n.type != "context" or (isinstance(n.extensions, dict) and n.extensions.get("data", {}).get("raw_import")):
+                continue
+            assert n.supersedes is None, f"Old node {n.id} should not have supersedes"
+
+    def test_registry_updated_after_parse(self, gsd_project_tree: Path):
+        """Registry file updated after parse with node IDs and checksums."""
+        import json
+
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        registry_path = gsd_project_tree / ".planning" / ".ironspec-registry.json"
+
+        parse_gsd_project(gsd_project_tree, registry_path=registry_path)
+        assert registry_path.exists()
+
+        data = json.loads(registry_path.read_text())
+        assert len(data) > 0, "Registry should have entries"
+
+        # Each entry should have node_id and checksum
+        for path, entry in data.items():
+            assert "node_id" in entry, f"Entry for {path} missing node_id"
+            assert "checksum" in entry, f"Entry for {path} missing checksum"
+
+
+class TestSmokeIntegration:
+    """Smoke test: parse this project's actual .planning/ directory."""
+
+    def test_parse_actual_planning_directory(self):
+        """parse_gsd_project() on this project's actual .planning/ directory returns nodes without errors."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        project_root = Path(__file__).parent.parent
+        planning = project_root / ".planning"
+        if not planning.exists():
+            pytest.skip("No .planning/ directory in project root")
+
+        nodes = parse_gsd_project(project_root)
+        assert len(nodes) > 0
+
+        # Should have at least a SpecNode
+        types = [n.type for n in nodes]
+        assert "spec" in types
+        assert "phase" in types
+
+        # Should now have PlanNodes and TaskNodes
+        assert "plan" in types, "Live parse should produce PlanNodes"
+        assert "task" in types, "Live parse should produce TaskNodes"
