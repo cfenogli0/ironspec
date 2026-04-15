@@ -1,0 +1,118 @@
+---
+gsd_state_version: 1.0
+milestone: v1.0
+milestone_name: milestone
+status: executing
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-04-13T22:57:33.606Z"
+last_activity: 2026-04-13
+progress:
+  total_phases: 7
+  completed_phases: 2
+  total_plans: 10
+  completed_plans: 8
+  percent: 29
+---
+
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-03-25)
+
+**Core value:** Same-tool round-trip fidelity with zero silent loss
+**Current focus:** Phase 03 — gsd-parser-emitter
+
+## Current Position
+
+Phase: 03 (gsd-parser-emitter) — EXECUTING
+Plan: 3 of 4
+Status: Ready to execute
+Last activity: 2026-04-13
+
+Progress: [██░░░░░░░░] 29%
+
+## Performance Metrics
+
+**Velocity:**
+
+- Total plans completed: 4
+- Average duration: 5 min
+- Total execution time: 0.4 hours
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| 1. IR Schema & Validation Script | 3 | 19 min | 6 min |
+| 2. Core Infrastructure | 1 | 3 min | 3 min |
+
+**Recent Trend:**
+
+- Last 5 plans: 5min, 5min, 9min, 3min
+- Trend: stable
+
+*Updated after each plan completion*
+| Phase 02 P02 | 2 | 1 tasks | 3 files |
+| Phase 02 P03 | 2 | 1 tasks | 3 files |
+| Phase 03-gsd-parser-emitter P01 | 6 | 2 tasks | 6 files |
+| Phase 03-gsd-parser-emitter P03 | 12min | 2 tasks | 5 files |
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- [Init]: Constitution as separate node type is HIGH RISK — keep/kill deferred to Phase 2 (needs real tooling for data-driven verdict)
+- [Init]: IR schema design docs already exist in docs/ — Phase 1 stabilizes, not creates from scratch
+- [Init]: Cross-tool re-import provenance is OPEN RESEARCH — flag for researchers in Phases 3/4
+- [01-01]: SCHEMA_FIELDS dict (27 fields) is the programmatic schema definition for Phase 1; pydantic model replaces in Phase 2
+- [01-01]: Constitution type and governed_by edge added to schema before translations (SCHM-05, D-13)
+- [01-01]: Minimal viable spec uses source_tool=native for directly-authored IR docs
+- [01-02]: SCHEMA_FIELDS copied into validation script (not imported from test module) to keep script standalone per D-04
+- [01-02]: Extension threshold detection uses extensions.data sub-keys for frequency counting
+- [01-02]: Constitution observations populate structured dict with preserved/lost/complexity fields for Phase 2 decision
+- [01-03]: Gate 1 PASS: zero new field categories in specs 8-10, schema stable at 27 fields
+- [01-03]: All 8 extension fields >30% threshold rejected as tool-specific execution metadata
+- [01-03]: Constitution-as-node data gathered: 4/12 specs have governance, many-to-one pattern confirmed
+- [01-03]: SpecKit webapp specs created as realistic translations (not from actual source) -- acceptable for schema stability testing
+- [01-03/human-review]: **CRITICAL** — One-node-per-phase model produces 93% content loss for GSD sources. Phase 2 must investigate hierarchical node types (phase → plan → task → context → research) for near-lossless deterministic translation. Type enum will expand beyond spec|constitution. Documented in gate1-log.md Known Loss Surface section.
+- [phase-2/assumptions]: Hierarchical node types (phase/plan/task/context/research) are a PRIMARY DELIVERABLE of Phase 2, not a research stub. Pydantic models must cover all node types with real validators. The type enum and model hierarchy are the load-bearing design decisions.
+- [phase-2/assumptions]: SpecKit loss surface needs same-depth investigation as GSD received. The `.specify/` directory has multi-file structure (specification.md, constitution.md, tasks.md, memory/) that may have equivalent granularity loss. Phase 2 researcher must analyze SpecKit's full document tree and ensure the node hierarchy captures it without major loss.
+- [phase-2/assumptions]: The goal is near-lossless, algorithmic/deterministic translation for BOTH GSD and SpecKit. This is the core value constraint driving the node hierarchy design.
+- [02-01]: use_enum_values=True on IRNode so enum fields serialize as strings, matching IR document format
+- [02-01]: ConstitutionNode kept as full subclass with principles field per D-09 verdict
+- [02-01]: Schema version compat rejects on major version mismatch only (0.1.0 and 0.2.0 compatible)
+- [02-01]: native/unknown source_tools exempt from derived_from requirement
+- [02-01]: SpecNode requires min 1 acceptance_criterion; other types allow empty lists
+- [Phase 02]: Recursive _to_plain() converts CommentedMap/CommentedSeq to plain dict/list at API boundary
+- [Phase 02]: Regex-based frontmatter parsing adequate for IronSpec-controlled document format
+- [Phase 02]: TypeAdapter(AnyIRNode) for discriminated union validation over manual type dispatch
+- [Phase 02]: No translate/emit stubs in CLI per D-16; click group pattern is additive
+- [Phase 02]: Lazy imports in CLI commands to keep ironspec --help fast
+- [Phase 03-gsd-parser-emitter]: [03-01]: Raw imports use source_tool=native (not gsd) to satisfy the IRNode derived_from validator; parser-generated IR nodes use source_tool=gsd with derived_from pointing at the raw import id
+- [Phase 03-gsd-parser-emitter]: [03-01]: ROADMAP extraction merges two passes (list items + heading detail blocks) keyed by phase number, handling both bare and decimal phase numbers
+- [Phase 03-gsd-parser-emitter]: [03-01]: Governance keywords emit PARS-08 info warning instead of fabricating a ConstitutionNode; GSD never creates constitutions
+- [Phase 03-gsd-parser-emitter]: [03-01]: PhaseNode.children stores raw import IDs for PLAN files; full PlanNode/TaskNode construction is deferred to plan 03-02
+- [Phase 03-gsd-parser-emitter]: [03-03]: Raw-import ContextNodes are skipped during emission — raw imports represent source files on the parse side, not emitted artifacts, keeping the parse/emit round-trip cleanly symmetric
+- [Phase 03-gsd-parser-emitter]: [03-03]: Read-only EMIT-05 guarantee enforced via copy.deepcopy at emit_gsd entrance; all downstream mutations run on the copy
+- [Phase 03-gsd-parser-emitter]: [03-03]: Provenance footer centralized in build_provenance_footer (source_tool, node id, schema_version) and reused across ROADMAP, PLAN, and auxiliary writers per D-14/EMIT-04/EMIT-06
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- ~~Constitution-as-node (SCHM-05) keep/kill deferred to Phase 2~~ RESOLVED: ConstitutionNode kept as full subclass per D-09
+- Cross-tool provenance (EMIT-06, PARS-09) lacks a committed design — research needed before Phase 3
+- ~~GSD granularity model~~ RESOLVED: 7 hierarchical node types implemented (spec, constitution, phase, plan, task, context, research)
+- ~~SpecKit granularity model~~ RESOLVED: Node hierarchy covers SpecKit `.specify/` structure via same 7 types
+
+## Session Continuity
+
+Last session: 2026-04-13T22:57:33.603Z
+Stopped at: Completed 03-03-PLAN.md
+Resume file: None
