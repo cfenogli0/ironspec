@@ -17,6 +17,7 @@ from pathlib import Path
 
 from ironspec.emitters._plan import emit_plan
 from ironspec.emitters._roadmap import emit_roadmap
+from ironspec.io.frontmatter import write_frontmatter
 from ironspec.models.warnings import EmitWarning
 
 
@@ -240,11 +241,8 @@ def emit_gsd(
             ctx_path = phase_dir / filename
 
             body = getattr(ctx, "content", "")
-            body_with_footer = body + build_provenance_footer(ctx)
-            ctx_path.write_text(
-                f"---\ntitle: {ctx.title}\n---\n\n{body_with_footer}",
-                encoding="utf-8",
-            )
+            body_with_footer = "\n" + body + build_provenance_footer(ctx)
+            write_frontmatter(ctx_path, {"title": ctx.title}, body_with_footer)
             result.output_files.append(str(ctx_path))
 
         # Emit research files
@@ -255,11 +253,9 @@ def emit_gsd(
 
             body = getattr(rn, "content", "")
             domain = getattr(rn, "domain", "")
-            body_with_footer = body + build_provenance_footer(rn)
-            rn_path.write_text(
-                f"---\ntitle: {rn.title}\ndomain: {domain}\n---\n\n{body_with_footer}",
-                encoding="utf-8",
-            )
+            body_with_footer = "\n" + body + build_provenance_footer(rn)
+            fm = {"title": rn.title, "domain": domain}
+            write_frontmatter(rn_path, fm, body_with_footer)
             result.output_files.append(str(rn_path))
 
     return result
