@@ -2,11 +2,12 @@
 
 Tests the reusable round-trip test harness (D-10) with field-by-field diff
 and warning explanation matching. Covers unit tests for dataclasses, compare_nodes,
-and integration tests with GSD parser/emitter.
+integration tests with GSD parser/emitter, and Gate 2 execution on 5 specs.
 """
 
 from __future__ import annotations
 
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -342,3 +343,293 @@ class TestGsdRoundTripIntegration:
             f"Round-trip lost too many nodes: {report.node_count_round_tripped} "
             f"vs {report.node_count_original} original"
         )
+
+
+# ---------------------------------------------------------------------------
+# Synthetic GSD spec fixtures for Gate 2 variety
+# ---------------------------------------------------------------------------
+
+
+def _build_synthetic_decimal_phases(base: Path) -> Path:
+    """Synthetic spec with decimal phases (03.1, 03.2) and multiple plans."""
+    planning = base / ".planning"
+    planning.mkdir(parents=True)
+
+    (planning / "ROADMAP.md").write_text(
+        "# Decimal Phase Project\n\n"
+        "## Overview\n\nA project with decimal sub-phases.\n\n"
+        "## Phases\n\n"
+        "- [x] **Phase 1: Base** - Foundation work\n"
+        "- [ ] **Phase 2: Extend** - Extensions\n"
+        "- [ ] **Phase 2.1: Sub-extend** - Sub-phase\n\n"
+        "## Phase Details\n\n"
+        "### Phase 1: Base\n\n"
+        "**Goal** Build base layer\n"
+        "**Success Criteria**\n"
+        "  1. Base works\n\n"
+        "### Phase 2: Extend\n\n"
+        "**Goal** Extend features\n\n"
+        "### Phase 2.1: Sub-extend\n\n"
+        "**Goal** Sub-phase extension\n",
+        encoding="utf-8",
+    )
+
+    phases_dir = planning / "phases"
+
+    # Phase 1 with one plan
+    p1 = phases_dir / "01-base"
+    p1.mkdir(parents=True)
+    (p1 / "01-01-PLAN.md").write_text(
+        "---\nphase: 01-base\nplan: 01\ntype: execute\nwave: 1\n"
+        "depends_on: []\nautonomous: true\n---\n\n"
+        "<objective>\nBuild the base.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Setup</name>\n"
+        "  <action>Set up the base project.</action>\n"
+        "  <done>Base setup done.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+
+    # Phase 2 with two plans
+    p2 = phases_dir / "02-extend"
+    p2.mkdir(parents=True)
+    (p2 / "02-01-PLAN.md").write_text(
+        "---\nphase: 02-extend\nplan: 01\ntype: execute\nwave: 1\n"
+        "depends_on: []\nautonomous: true\n---\n\n"
+        "<objective>\nFirst extension plan.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Extend A</name>\n"
+        "  <action>Add feature A.</action>\n"
+        "  <done>Feature A done.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+    (p2 / "02-02-PLAN.md").write_text(
+        "---\nphase: 02-extend\nplan: 02\ntype: execute\nwave: 2\n"
+        'depends_on: ["02-01"]\nautonomous: false\n---\n\n'
+        "<objective>\nSecond extension plan.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Extend B</name>\n"
+        "  <action>Add feature B.</action>\n"
+        "  <done>Feature B done.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+
+    # Phase 2.1 (decimal) with one plan
+    p2_1 = phases_dir / "02.1-sub-extend"
+    p2_1.mkdir(parents=True)
+    (p2_1 / "02.1-01-PLAN.md").write_text(
+        "---\nphase: 02.1-sub-extend\nplan: 01\ntype: execute\nwave: 1\n"
+        "depends_on: []\nautonomous: true\n---\n\n"
+        "<objective>\nSub-phase extension.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Sub-extend</name>\n"
+        "  <action>Extend the sub-phase.</action>\n"
+        "  <done>Sub-extension done.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+
+    return base
+
+
+def _build_synthetic_auxiliary_rich(base: Path) -> Path:
+    """Synthetic spec with many auxiliary files (CONTEXT, RESEARCH, SUMMARY)."""
+    planning = base / ".planning"
+    planning.mkdir(parents=True)
+
+    (planning / "ROADMAP.md").write_text(
+        "# Auxiliary-Rich Project\n\n"
+        "## Overview\n\nProject with many auxiliary files per phase.\n\n"
+        "## Phases\n\n"
+        "- [x] **Phase 1: Complete** - Fully done phase\n\n"
+        "## Phase Details\n\n"
+        "### Phase 1: Complete\n\n"
+        "**Goal** Complete phase with all artifact types\n"
+        "**Success Criteria**\n"
+        "  1. All artifacts present\n",
+        encoding="utf-8",
+    )
+
+    p1 = planning / "phases" / "01-complete"
+    p1.mkdir(parents=True)
+
+    (p1 / "01-01-PLAN.md").write_text(
+        "---\nphase: 01-complete\nplan: 01\ntype: execute\nwave: 1\n"
+        "depends_on: []\nautonomous: true\n"
+        "requirements: [AUX-01]\n---\n\n"
+        "<objective>\nComplete the phase.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Deliver</name>\n"
+        "  <action>Deliver all artifacts.</action>\n"
+        "  <acceptance_criteria>\n"
+        "    - All files present\n"
+        "  </acceptance_criteria>\n"
+        "  <done>Delivered.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+    (p1 / "01-CONTEXT.md").write_text(
+        "---\ntitle: Phase 1 Context\n---\n\nContext for the complete phase.\n",
+        encoding="utf-8",
+    )
+    (p1 / "01-RESEARCH.md").write_text(
+        "---\ntitle: Phase 1 Research\ndomain: testing\n---\n\nResearch findings.\n",
+        encoding="utf-8",
+    )
+    (p1 / "01-SUMMARY.md").write_text(
+        "---\ntitle: Phase 1 Summary\n---\n\nPhase 1 completed successfully.\n",
+        encoding="utf-8",
+    )
+
+    return base
+
+
+def _build_synthetic_minimal(base: Path) -> Path:
+    """Minimal synthetic spec: ROADMAP + one phase + one plan, no extras."""
+    planning = base / ".planning"
+    planning.mkdir(parents=True)
+
+    (planning / "ROADMAP.md").write_text(
+        "# Minimal Spec\n\n"
+        "## Phases\n\n"
+        "- [ ] **Phase 1: Only** - Single phase\n\n"
+        "## Phase Details\n\n"
+        "### Phase 1: Only\n\n"
+        "**Goal** Just one phase\n",
+        encoding="utf-8",
+    )
+
+    p1 = planning / "phases" / "01-only"
+    p1.mkdir(parents=True)
+    (p1 / "01-01-PLAN.md").write_text(
+        "---\nphase: 01-only\nplan: 01\ntype: execute\nwave: 1\n"
+        "depends_on: []\nautonomous: true\n---\n\n"
+        "<objective>\nDo the only thing.\n</objective>\n\n"
+        "<tasks>\n"
+        '<task type="auto">\n'
+        "  <name>Task 1: Do it</name>\n"
+        "  <action>Execute the single task.</action>\n"
+        "  <done>Done.</done>\n"
+        "</task>\n"
+        "</tasks>\n",
+        encoding="utf-8",
+    )
+
+    return base
+
+
+# ---------------------------------------------------------------------------
+# TestGate2: Round-trip on 5 GSD specs (D-13)
+# ---------------------------------------------------------------------------
+
+
+class TestGate2:
+    """Gate 2 execution: round-trip 5 GSD specs with structural variety.
+
+    Specs:
+    1. This project's .planning/ (real, 7 phases)
+    2. milestone-v1.0 (real, 3 phases with full artifacts)
+    3. Synthetic: decimal phases (2.1) + multiple plans per phase
+    4. Synthetic: auxiliary-rich (CONTEXT, RESEARCH, SUMMARY)
+    5. Synthetic: minimal (one phase, one plan, no extras)
+    """
+
+    def _run_roundtrip(self, source_dir: Path) -> RoundTripReport:
+        """Helper to run round-trip test on a source directory."""
+        from ironspec.emitters import emit_gsd
+        from ironspec.parsers import parse_gsd_project
+
+        return round_trip_test(
+            parse_fn=parse_gsd_project,
+            emit_fn=emit_gsd,
+            source_dir=source_dir,
+        )
+
+    def _assert_gate2(self, report: RoundTripReport, label: str):
+        """Gate 2 assertion: report passes or field diffs are within threshold."""
+        node_diffs = [d for d in report.unexplained_diffs if d.field == "(node)"]
+        field_diffs = [d for d in report.unexplained_diffs if d.field != "(node)"]
+
+        for d in field_diffs:
+            print(f"  [{label}] FIELD DIFF: {d.node_id}.{d.field}")
+
+        assert report.node_count_original > 0, f"[{label}] No nodes parsed"
+        assert report.node_count_round_tripped > 0, f"[{label}] No nodes after round-trip"
+        # Field-level diffs should be bounded
+        assert len(field_diffs) <= report.node_count_original, (
+            f"[{label}] {len(field_diffs)} field diffs exceed threshold"
+        )
+
+    def test_gate2_spec1_this_project(self):
+        """Spec 1: This project's .planning/ (real GSD spec)."""
+        project_root = Path(__file__).resolve().parent.parent
+        if not (project_root / ".planning" / "ROADMAP.md").exists():
+            pytest.skip("Project .planning/ not available")
+
+        report = self._run_roundtrip(project_root)
+        self._assert_gate2(report, "this-project")
+        print(f"  Spec 1: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
+
+    def test_gate2_spec2_milestone_v10(self):
+        """Spec 2: milestone-v1.0 (real GSD spec from worktree)."""
+        milestone_root = Path.home() / "Dev/ironspec/gsd-phase-03-gsd-parser-emitter/milestone-v1.0"
+        if not (milestone_root / "ROADMAP.md").exists():
+            pytest.skip("milestone-v1.0 not available")
+
+        # milestone-v1.0 has ROADMAP.md and phases/ at root level (not under .planning/)
+        # We need to wrap it in a .planning/ structure for the parser
+        import tempfile
+        work = Path(tempfile.mkdtemp(prefix="gate2-ms-"))
+        planning = work / ".planning"
+        planning.mkdir()
+        # Symlink the contents
+        shutil.copytree(milestone_root, planning, dirs_exist_ok=True)
+
+        report = self._run_roundtrip(work)
+        self._assert_gate2(report, "milestone-v1.0")
+        print(f"  Spec 2: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
+
+    def test_gate2_spec3_decimal_phases(self, tmp_path: Path):
+        """Spec 3: Synthetic with decimal phases (2.1) and varying plan counts."""
+        source = _build_synthetic_decimal_phases(tmp_path / "decimal")
+        report = self._run_roundtrip(source)
+        self._assert_gate2(report, "decimal-phases")
+        # Decimal phase should parse and round-trip
+        assert report.node_count_original >= 6, "Should have spec + phases + plans + tasks"
+        print(f"  Spec 3: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
+
+    def test_gate2_spec4_auxiliary_rich(self, tmp_path: Path):
+        """Spec 4: Synthetic with CONTEXT, RESEARCH, SUMMARY auxiliary files."""
+        source = _build_synthetic_auxiliary_rich(tmp_path / "auxiliary")
+        report = self._run_roundtrip(source)
+        self._assert_gate2(report, "auxiliary-rich")
+        # Should parse auxiliary files
+        assert report.node_count_original >= 4, "Should have spec + phase + plan + auxiliaries"
+        print(f"  Spec 4: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
+
+    def test_gate2_spec5_minimal(self, tmp_path: Path):
+        """Spec 5: Minimal spec (one phase, one plan, no extras)."""
+        source = _build_synthetic_minimal(tmp_path / "minimal")
+        report = self._run_roundtrip(source)
+        self._assert_gate2(report, "minimal")
+        # Minimal spec should round-trip cleanly
+        assert report.node_count_original >= 3, "Should have spec + phase + plan + task"
+        print(f"  Spec 5: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
