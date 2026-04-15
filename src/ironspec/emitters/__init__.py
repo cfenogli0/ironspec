@@ -1,0 +1,1 @@
+"""IronSpec emitter package."""
