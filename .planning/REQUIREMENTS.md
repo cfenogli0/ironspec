@@ -34,7 +34,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **PARS-06**: Auto-detection identifies source tool by directory structure with confidence score
 - [x] **PARS-07**: Drift detection compares source file checksum against raw import node checksum
 - [x] **PARS-08**: Constitution node created from SpecKit constitution.md; GSD does not fabricate constitutions
-- [ ] **PARS-09**: Re-parse of modified source creates new raw import + new IR node with `supersedes` link
+- [x] **PARS-09**: Re-parse of modified source creates new raw import + new IR node with `supersedes` link
 
 ### Emission
 
@@ -142,7 +142,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PARS-06 | Phase 3 | Complete |
 | PARS-07 | Phase 3 | Complete |
 | PARS-08 | Phase 3 | Complete |
-| PARS-09 | Phase 3 | Pending |
+| PARS-09 | Phase 3 | Complete |
 | EMIT-01 | Phase 3 | Complete |
 | EMIT-02 | Phase 4 | Pending |
 | EMIT-03 | Phase 3 | Complete |

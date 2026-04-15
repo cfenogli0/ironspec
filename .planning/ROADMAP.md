@@ -95,7 +95,7 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md -- Parser core: ROADMAP.md parsing, phase directory walking, raw imports, auto-detection, drift detection
-- [ ] 03-02-PLAN.md -- PLAN.md parsing with XML task extraction, PlanNode/TaskNode creation, supersedes chain
+- [x] 03-02-PLAN.md -- PLAN.md parsing with XML task extraction, PlanNode/TaskNode creation, supersedes chain
 - [x] 03-03-PLAN.md -- GSD emitter: ROADMAP.md + PLAN.md reconstruction with provenance footers
 - [ ] 03-04-PLAN.md -- Round-trip test harness and Gate 2 execution on 5 real GSD specs
 

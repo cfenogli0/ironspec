@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-04-13T22:57:33.606Z"
-last_activity: 2026-04-13
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-04-15T23:12:14.438Z"
+last_activity: 2026-04-15
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 10
-  completed_plans: 8
-  percent: 29
+  completed_plans: 9
+  percent: 90
 ---
 
 # Project State
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 ## Current Position
 
 Phase: 03 (gsd-parser-emitter) — EXECUTING
-Plan: 3 of 4
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-04-13
+Last activity: 2026-04-15
 
 Progress: [██░░░░░░░░] 29%
 
@@ -57,6 +57,7 @@ Progress: [██░░░░░░░░] 29%
 | Phase 02 P03 | 2 | 1 tasks | 3 files |
 | Phase 03-gsd-parser-emitter P01 | 6 | 2 tasks | 6 files |
 | Phase 03-gsd-parser-emitter P03 | 12min | 2 tasks | 5 files |
+| Phase 03 P02 | 33min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,9 @@ Recent decisions affecting current work:
 - [Phase 03-gsd-parser-emitter]: [03-03]: Raw-import ContextNodes are skipped during emission — raw imports represent source files on the parse side, not emitted artifacts, keeping the parse/emit round-trip cleanly symmetric
 - [Phase 03-gsd-parser-emitter]: [03-03]: Read-only EMIT-05 guarantee enforced via copy.deepcopy at emit_gsd entrance; all downstream mutations run on the copy
 - [Phase 03-gsd-parser-emitter]: [03-03]: Provenance footer centralized in build_provenance_footer (source_tool, node id, schema_version) and reused across ROADMAP, PLAN, and auxiliary writers per D-14/EMIT-04/EMIT-06
+- [Phase 03]: XML task blocks parsed with stdlib ET after regex boundary extraction; code blocks stripped first
+- [Phase 03]: Malformed XML task blocks produce partial TaskNode with parse_error=True in extensions (D-20)
+- [Phase 03]: Registry file (.ironspec-registry.json) gitignored as cache artifact; fresh parse recreates it
 
 ### Pending Todos
 
@@ -113,6 +117,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-13T22:57:33.603Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-04-15T23:12:14.433Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
