@@ -121,10 +121,15 @@ def emit_plan(plan_node, task_nodes: list, phase_num: str) -> tuple[str, list[Em
             lines.append(f"  <name>{tn.title}</name>")
 
             if task_data.get("files"):
-                lines.append(f"  <files>{task_data['files']}</files>")
+                # Put closing tag on its own line for multiline content
+                lines.append(f"  <files>")
+                lines.append(f"    {task_data['files']}")
+                lines.append(f"  </files>")
 
             if task_data.get("read_first"):
-                lines.append(f"  <read_first>{task_data['read_first']}</read_first>")
+                lines.append(f"  <read_first>")
+                lines.append(f"    {task_data['read_first']}")
+                lines.append(f"  </read_first>")
 
             if tn.description:
                 lines.append(f"  <action>")
@@ -135,7 +140,9 @@ def emit_plan(plan_node, task_nodes: list, phase_num: str) -> tuple[str, list[Em
                 verify = task_data["verify"]
                 lines.append("  <verify>")
                 if isinstance(verify, dict) and verify.get("automated"):
-                    lines.append(f"    <automated>{verify['automated']}</automated>")
+                    lines.append(f"    <automated>")
+                    lines.append(f"      {verify['automated']}")
+                    lines.append(f"    </automated>")
                 lines.append("  </verify>")
 
             if tn.acceptance_criteria:

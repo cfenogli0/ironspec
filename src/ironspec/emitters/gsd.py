@@ -177,6 +177,25 @@ def emit_gsd(
                 message="SpecNode.out_of_scope has no GSD ROADMAP.md equivalent",
             ))
 
+        # Warn if SpecNode.acceptance_criteria includes criteria from phases
+        # that don't have directories (they can't be round-tripped because
+        # the emitter only writes Phase Details for existing PhaseNodes)
+        spec_criteria_count = len(spec.acceptance_criteria) if spec.acceptance_criteria else 0
+        phase_criteria_count = sum(
+            len(pn.acceptance_criteria) for pn in phase_nodes if pn.acceptance_criteria
+        )
+        if spec_criteria_count > phase_criteria_count:
+            result.warnings.append(EmitWarning(
+                code="gsd.acceptance_criteria_truncated",
+                field="acceptance_criteria",
+                severity="info",
+                message=(
+                    f"SpecNode has {spec_criteria_count} criteria but only "
+                    f"{phase_criteria_count} can be round-tripped from "
+                    f"{len(phase_nodes)} existing phase directories"
+                ),
+            ))
+
     # Build plan lookup by phase: phase_id -> [PlanNode]
     plans_by_phase: dict[str, list] = {}
     for pn in phase_nodes:
@@ -237,7 +256,11 @@ def emit_gsd(
         # Emit auxiliary context files
         for ctx in ctx_by_phase.get(pn.id, []):
             source_type = _ext_data(ctx).get("source_type", "context")
-            filename = _source_type_to_filename(source_type, phase_num)
+            # Preserve original filename if available (Bug 2 + Bug 4 fix)
+            if ctx.source_file:
+                filename = Path(ctx.source_file).name
+            else:
+                filename = _source_type_to_filename(source_type, phase_num)
             ctx_path = phase_dir / filename
 
             body = getattr(ctx, "content", "")
@@ -248,7 +271,11 @@ def emit_gsd(
         # Emit research files
         for rn in res_by_phase.get(pn.id, []):
             source_type = _ext_data(rn).get("source_type", "research")
-            filename = _source_type_to_filename(source_type, phase_num)
+            # Preserve original filename if available
+            if rn.source_file:
+                filename = Path(rn.source_file).name
+            else:
+                filename = _source_type_to_filename(source_type, phase_num)
             rn_path = phase_dir / filename
 
             body = getattr(rn, "content", "")

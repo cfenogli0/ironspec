@@ -81,6 +81,27 @@ def _strip_provenance(value: Any) -> Any:
     return value
 
 
+def _normalize_criteria(value: Any) -> Any:
+    """Normalize acceptance_criteria list for comparison.
+
+    Strips whitespace from criterion descriptions so minor formatting
+    differences (trailing spaces, newlines) do not produce false diffs.
+    """
+    if not isinstance(value, list):
+        return value
+    normalized = []
+    for item in value:
+        if hasattr(item, "description"):
+            # AcceptanceCriterion object - compare by stripped description
+            normalized.append(
+                (item.description.strip() if item.description else "",
+                 getattr(item, "verifiable", True))
+            )
+        else:
+            normalized.append(item)
+    return normalized
+
+
 def _is_raw_import(node) -> bool:
     """Check if node is a raw-import ContextNode."""
     if getattr(node, "type", None) != "context":
@@ -130,12 +151,17 @@ def _find_explaining_warning(
 def compare_nodes(
     original: list,
     round_tripped: list,
+    emit_result_warnings: list | None = None,
 ) -> list[FieldDiff]:
     """Compare two sets of IR nodes field-by-field.
 
     Matches nodes by ID. Reports diffs on every non-metadata field.
     Metadata fields excluded: imported_at, emit_targets, last_validated,
     parse_warnings, emit_warnings, version.
+
+    Args:
+        emit_result_warnings: Optional list of EmitWarning from the EmitResult,
+            used to explain diffs that are caused by emitter-level limitations.
     """
     diffs: list[FieldDiff] = []
     orig_by_id = {n.id: n for n in original}
@@ -187,8 +213,22 @@ def compare_nodes(
                 orig_val = _strip_provenance(orig_val)
                 rt_val = _strip_provenance(rt_val)
 
+            # Normalize acceptance_criteria for comparison (Bug 5 fix):
+            # strip whitespace from descriptions to handle minor formatting diffs
+            if fname == "acceptance_criteria":
+                orig_val = _normalize_criteria(orig_val)
+                rt_val = _normalize_criteria(rt_val)
+
             if orig_val != rt_val:
                 explanation = _find_explaining_warning(orig, rt, fname)
+                # Also check emit-result-level warnings
+                if explanation is None and emit_result_warnings:
+                    for ew in emit_result_warnings:
+                        ew_field = ew.get("field", "") if isinstance(ew, dict) else getattr(ew, "field", "")
+                        ew_code = ew.get("code", "") if isinstance(ew, dict) else getattr(ew, "code", "")
+                        if fname in ew_field or ew_field in fname:
+                            explanation = ew_code
+                            break
                 diffs.append(FieldDiff(
                     node_id=nid,
                     field=fname,
@@ -239,7 +279,12 @@ def round_trip_test(
     original_nodes = parse_fn(source_dir, registry_path=orig_registry)
 
     # Step 2: Emit to work_dir
-    emit_fn(original_nodes, work_dir, overwrite=True)
+    emit_result = emit_fn(original_nodes, work_dir, overwrite=True)
+
+    # Collect emit-level warnings for explanation matching
+    emit_warnings = []
+    if emit_result and hasattr(emit_result, "warnings"):
+        emit_warnings = emit_result.warnings or []
 
     # Step 3: Re-parse emitted output
     round_tripped_nodes = parse_fn(work_dir, registry_path=rt_registry)
@@ -249,7 +294,7 @@ def round_trip_test(
     filtered_rt = [n for n in round_tripped_nodes if not _is_raw_import(n)]
 
     # Step 5: Compare nodes
-    diffs = compare_nodes(filtered_original, filtered_rt)
+    diffs = compare_nodes(filtered_original, filtered_rt, emit_warnings)
 
     # Step 6: Separate unexplained diffs
     unexplained = [d for d in diffs if d.explained_by is None]

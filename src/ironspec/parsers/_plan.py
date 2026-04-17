@@ -342,7 +342,7 @@ def parse_plan_file(
             schema_version=CURRENT_SCHEMA_VERSION,
             type="task",
             status="draft",
-            goal=td.get("name") or "",
+            goal="",  # GSD tasks have no separate goal; name maps to title
             source_tool="gsd",
             source_file=str(plan_path),
             imported_at=now,
