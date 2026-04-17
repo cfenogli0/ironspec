@@ -20,8 +20,84 @@ from ironspec.models.warnings import AcceptanceCriterion, ParseWarning
 # Regex to strip fenced code blocks (avoid false positives from code examples)
 _CODE_BLOCK_RE = re.compile(r"```.*?```", re.DOTALL)
 
-# Regex to extract <task>...</task> blocks
-_TASK_RE = re.compile(r"<task\b[^>]*>.*?</task>", re.DOTALL)
+# Regex to extract <task>...</task> blocks.
+# The closing </task> must be at the start of a line (with optional whitespace)
+# to avoid matching </task> that appears in content text (e.g., regex patterns
+# or documentation referencing task blocks).
+_TASK_RE = re.compile(r"<task\b[^>]*>.*?^[ \t]*</task>", re.DOTALL | re.MULTILINE)
+
+# Known GSD XML tag names that are direct children of <task> blocks
+_KNOWN_TAGS = frozenset({
+    "task", "name", "files", "read_first", "behavior", "action",
+    "verify", "automated", "acceptance_criteria", "done",
+})
+
+# Build alternation pattern for tag names
+_KNOWN_TAG_PATTERN = "|".join(re.escape(t) for t in sorted(_KNOWN_TAGS))
+
+
+def _escape_bare_angles(block: str) -> str:
+    """Escape bare < and > in text content, preserving known XML tags.
+
+    Processes line-by-line. A line is treated as containing real XML tags if
+    it starts with optional whitespace followed by an opening or closing known
+    tag. On such lines, known tags are preserved and other content is escaped.
+    On non-tag lines, ALL < > & are escaped.
+
+    This handles content like '50% > 30%', 'list[str]', 'Literal["<value>"]',
+    and documentation referencing '</task>' mid-line in action text.
+    """
+    # Pattern for a line that starts with a known tag (opening or closing)
+    tag_line_re = re.compile(
+        rf"^([ \t]*)(</?)({_KNOWN_TAG_PATTERN})([^>]*>)(.*?)$"
+    )
+    # Pattern to find closing tags on the same line after content
+    closing_tag_re = re.compile(
+        rf"(</(?:{_KNOWN_TAG_PATTERN})>)"
+    )
+
+    result_lines = []
+    for line in block.split("\n"):
+        m = tag_line_re.match(line)
+        if m:
+            indent, bracket, tag_name, tag_rest, remainder = m.groups()
+            # Preserve the opening/closing tag
+            escaped_line = indent + bracket + tag_name + tag_rest
+            # Process remainder: may contain a closing tag (e.g., <name>text</name>)
+            if remainder:
+                # Check if remainder ends with a closing tag for the same element
+                cm = closing_tag_re.search(remainder)
+                if cm:
+                    # Split into content before closing tag and the closing tag
+                    before = remainder[:cm.start()]
+                    closing = cm.group(1)
+                    after = remainder[cm.end():]
+                    before = before.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                    after = after.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                    escaped_line += before + closing + after
+                else:
+                    # No closing tag, escape the remainder
+                    remainder = remainder.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                    escaped_line += remainder
+            result_lines.append(escaped_line)
+        else:
+            # Non-tag line: escape everything
+            escaped = line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            result_lines.append(escaped)
+    return "\n".join(result_lines)
+
+
+def _unescape_xml(text: str | None) -> str | None:
+    """Unescape XML entities back to original characters.
+
+    ET.fromstring handles &lt; &gt; &amp; natively in .text properties,
+    so this is only needed if we manually process raw text. In practice,
+    ET already returns unescaped text from .text attributes, but we call
+    this as a safety net.
+    """
+    if text is None:
+        return None
+    return text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 
 # Regex to extract XML sections from PLAN.md body
 _OBJECTIVE_RE = re.compile(r"<objective>\s*(.*?)\s*</objective>", re.DOTALL)
@@ -92,7 +168,8 @@ def extract_tasks(plan_body: str) -> list[dict]:
     tasks = []
     for block in blocks:
         try:
-            root = ET.fromstring(block)
+            escaped = _escape_bare_angles(block)
+            root = ET.fromstring(escaped)
             task_data = {
                 "type": root.attrib.get("type", "auto"),
                 "tdd": root.attrib.get("tdd", "false").lower() == "true",
