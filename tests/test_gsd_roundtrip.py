@@ -301,14 +301,11 @@ class TestGsdRoundTripIntegration:
         assert isinstance(report, RoundTripReport)
         assert report.node_count_original > 10  # Should have many nodes
 
-    def test_real_project_core_fields_preserved(self):
-        """Core semantic fields (title, status, goal) survive round-trip (TRIP-01, TRIP-05).
+    def test_real_project_passed(self):
+        """Round-trip on this project's .planning/ returns passed=True.
 
-        The round-trip harness excludes metadata, path-dependent, and
-        tool-specific fields by design (D-08). This test verifies that
-        the semantic core is preserved. Node-level diffs (missing/extra)
-        are expected when the emitter writes aggregate files (e.g., one
-        SUMMARY per phase vs one per plan).
+        After all bug fixes (Bug 1-6 from 03-GAPS.md), the round-trip
+        should produce zero unexplained diffs.
         """
         from ironspec.emitters import emit_gsd
         from ironspec.parsers import parse_gsd_project
@@ -322,32 +319,113 @@ class TestGsdRoundTripIntegration:
             emit_fn=emit_gsd,
             source_dir=project_root,
         )
-
-        # Separate node-level diffs from field-level diffs
-        node_diffs = [d for d in report.unexplained_diffs if d.field == "(node)"]
-        field_diffs = [d for d in report.unexplained_diffs if d.field != "(node)"]
-
-        for d in field_diffs:
-            print(f"  FIELD DIFF: {d.node_id}.{d.field}: {repr(d.original)[:60]} -> {repr(d.round_tripped)[:60]}")
-
-        # Node-level diffs are expected (emitter aggregate behavior)
-        # but field-level unexplained diffs on shared nodes should be minimal
-        # Allow some diffs from malformed task re-parse and acceptance_criteria
-        # aggregation on SpecNode
-        max_field_diffs = report.node_count_original  # generous threshold
-        assert len(field_diffs) <= max_field_diffs, (
-            f"{len(field_diffs)} field-level unexplained diffs (threshold {max_field_diffs})"
-        )
-        # The round-trip should preserve the majority of nodes
-        assert report.node_count_round_tripped >= report.node_count_original * 0.5, (
-            f"Round-trip lost too many nodes: {report.node_count_round_tripped} "
-            f"vs {report.node_count_original} original"
+        if not report.passed:
+            for d in report.unexplained_diffs:
+                print(f"  UNEXPLAINED: {d.node_id}.{d.field}: {repr(d.original)[:60]} -> {repr(d.round_tripped)[:60]}")
+        assert report.passed, (
+            f"Round-trip failed with {len(report.unexplained_diffs)} unexplained diffs"
         )
 
 
 # ---------------------------------------------------------------------------
 # Synthetic GSD spec fixtures for Gate 2 variety
 # ---------------------------------------------------------------------------
+
+
+class TestPerPlanSummaryPreserved:
+    """Test that per-plan SUMMARY files are preserved (not aggregated)."""
+
+    def test_per_plan_summaries_emit_separate_files(self, tmp_path: Path):
+        """Emitter writes 01-01-SUMMARY.md and 01-02-SUMMARY.md, not one 01-SUMMARY.md."""
+        from ironspec.emitters import emit_gsd
+        from ironspec.parsers import parse_gsd_project
+
+        # Build a fixture with 2 per-plan summaries
+        planning = (tmp_path / "source" / ".planning")
+        planning.mkdir(parents=True)
+        (planning / "ROADMAP.md").write_text(
+            "# Summary Test\n\n## Phases\n\n"
+            "- [x] **Phase 1: Done** - Completed\n\n"
+            "## Phase Details\n\n### Phase 1: Done\n\n**Goal** Test summaries\n",
+        )
+        p1 = planning / "phases" / "01-done"
+        p1.mkdir(parents=True)
+        (p1 / "01-01-PLAN.md").write_text(
+            "---\nphase: 01-done\nplan: 01\ntype: execute\nwave: 1\n"
+            "depends_on: []\nautonomous: true\n---\n\n"
+            "<objective>\nPlan 1.\n</objective>\n\n"
+            "<tasks>\n<task type=\"auto\">\n  <name>Task 1</name>\n"
+            "  <action>Do thing.</action>\n  <done>Done.</done>\n</task>\n</tasks>\n",
+        )
+        (p1 / "01-02-PLAN.md").write_text(
+            "---\nphase: 01-done\nplan: 02\ntype: execute\nwave: 2\n"
+            "depends_on: []\nautonomous: true\n---\n\n"
+            "<objective>\nPlan 2.\n</objective>\n\n"
+            "<tasks>\n<task type=\"auto\">\n  <name>Task 1</name>\n"
+            "  <action>Do other thing.</action>\n  <done>Done.</done>\n</task>\n</tasks>\n",
+        )
+        (p1 / "01-01-SUMMARY.md").write_text(
+            "---\ntitle: Plan 1 Summary\n---\n\nSummary of plan 1.\n",
+        )
+        (p1 / "01-02-SUMMARY.md").write_text(
+            "---\ntitle: Plan 2 Summary\n---\n\nSummary of plan 2.\n",
+        )
+
+        source = tmp_path / "source"
+        report = round_trip_test(
+            parse_fn=parse_gsd_project,
+            emit_fn=emit_gsd,
+            source_dir=source,
+        )
+        # Both summary nodes should round-trip (no missing nodes)
+        missing_summaries = [
+            d for d in report.unexplained_diffs
+            if d.field == "(node)" and "SUMMARY" in d.node_id and d.round_tripped == "missing"
+        ]
+        assert len(missing_summaries) == 0, (
+            f"Per-plan SUMMARY nodes lost: {[d.node_id for d in missing_summaries]}"
+        )
+
+
+class TestTaskGoalEmpty:
+    """Test that TaskNode.goal stays empty after round-trip."""
+
+    def test_task_goal_empty_after_roundtrip(self, tmp_path: Path):
+        """TaskNode with goal='' round-trips to goal='' (not goal=title)."""
+        from ironspec.emitters import emit_gsd
+        from ironspec.parsers import parse_gsd_project
+
+        planning = (tmp_path / "source" / ".planning")
+        planning.mkdir(parents=True)
+        (planning / "ROADMAP.md").write_text(
+            "# Goal Test\n\n## Phases\n\n"
+            "- [ ] **Phase 1: Test** - Test goal\n\n"
+            "## Phase Details\n\n### Phase 1: Test\n\n**Goal** Test\n",
+        )
+        p1 = planning / "phases" / "01-test"
+        p1.mkdir(parents=True)
+        (p1 / "01-01-PLAN.md").write_text(
+            "---\nphase: 01-test\nplan: 01\ntype: execute\nwave: 1\n"
+            "depends_on: []\nautonomous: true\n---\n\n"
+            "<objective>\nTest objective.\n</objective>\n\n"
+            "<tasks>\n<task type=\"auto\">\n  <name>Task 1: Do something</name>\n"
+            "  <action>Implement it.</action>\n  <done>Done.</done>\n</task>\n</tasks>\n",
+        )
+
+        source = tmp_path / "source"
+        report = round_trip_test(
+            parse_fn=parse_gsd_project,
+            emit_fn=emit_gsd,
+            source_dir=source,
+        )
+        # No goal diffs on task nodes
+        goal_diffs = [
+            d for d in report.unexplained_diffs
+            if d.field == "goal" and "task" in d.node_id
+        ]
+        assert len(goal_diffs) == 0, (
+            f"Task goal diffs found: {[(d.node_id, d.original, d.round_tripped) for d in goal_diffs]}"
+        )
 
 
 def _build_synthetic_decimal_phases(base: Path) -> Path:
@@ -559,18 +637,14 @@ class TestGate2:
         )
 
     def _assert_gate2(self, report: RoundTripReport, label: str):
-        """Gate 2 assertion: report passes or field diffs are within threshold."""
-        node_diffs = [d for d in report.unexplained_diffs if d.field == "(node)"]
-        field_diffs = [d for d in report.unexplained_diffs if d.field != "(node)"]
-
-        for d in field_diffs:
-            print(f"  [{label}] FIELD DIFF: {d.node_id}.{d.field}")
-
+        """Gate 2 assertion: report.passed must be True (zero unexplained diffs)."""
         assert report.node_count_original > 0, f"[{label}] No nodes parsed"
         assert report.node_count_round_tripped > 0, f"[{label}] No nodes after round-trip"
-        # Field-level diffs should be bounded
-        assert len(field_diffs) <= report.node_count_original, (
-            f"[{label}] {len(field_diffs)} field diffs exceed threshold"
+        if not report.passed:
+            for d in report.unexplained_diffs:
+                print(f"  [{label}] UNEXPLAINED: {d.node_id}.{d.field}: {repr(d.original)[:60]} -> {repr(d.round_tripped)[:60]}")
+        assert report.passed, (
+            f"[{label}] Gate 2 failed: {len(report.unexplained_diffs)} unexplained diffs"
         )
 
     def test_gate2_spec1_this_project(self):
