@@ -73,6 +73,74 @@ class TestExtractTasks:
         assert tasks[0]["read_first"] is not None
         assert "docs/api-spec.md" in tasks[0]["read_first"]
 
+    def test_bare_angle_brackets_in_behavior(self):
+        """extract_tasks() parses task block with bare > and < in behavior text."""
+        from ironspec.parsers._plan import extract_tasks
+
+        body = (
+            '<task type="auto">\n'
+            "  <name>Task with angles</name>\n"
+            "  <behavior>\n"
+            "    - Test: threshold 50% > 30% triggers promotion\n"
+            "    - Test: frequency 25% < 30% does not trigger\n"
+            "  </behavior>\n"
+            "  <action>Implement threshold logic.</action>\n"
+            "  <done>Done.</done>\n"
+            "</task>\n"
+        )
+        tasks = extract_tasks(body)
+        assert len(tasks) == 1
+        assert tasks[0].get("parse_error") is not True
+        assert tasks[0]["name"] == "Task with angles"
+        # Content should preserve original angle bracket characters
+        assert "50% > 30%" in tasks[0]["behavior"]
+        assert "25% < 30%" in tasks[0]["behavior"]
+
+    def test_angle_brackets_in_action(self):
+        """extract_tasks() parses task block with list[str] in action text."""
+        from ironspec.parsers._plan import extract_tasks
+
+        body = (
+            '<task type="auto">\n'
+            "  <name>Task with generics</name>\n"
+            "  <action>\n"
+            "    Create a function that returns list[str] of names.\n"
+            "  </action>\n"
+            "  <done>Done.</done>\n"
+            "</task>\n"
+        )
+        tasks = extract_tasks(body)
+        assert len(tasks) == 1
+        assert tasks[0].get("parse_error") is not True
+        assert "list[str]" in tasks[0]["action"]
+
+    def test_genuinely_malformed_still_detected(self):
+        """extract_tasks() still detects genuinely malformed XML (missing closing tag)."""
+        from ironspec.parsers._plan import extract_tasks
+
+        body = (
+            '<task type="auto">\n'
+            "  <name>Bad task<name>\n"  # Missing / in closing tag
+            "  <action>This will fail.</action>\n"
+            "</task>\n"
+        )
+        tasks = extract_tasks(body)
+        assert len(tasks) == 1
+        assert tasks[0]["parse_error"] is True
+
+    def test_real_plan_no_malformed_tasks(self):
+        """extract_tasks() on real 01-02-PLAN.md returns tasks with parse_error=False."""
+        from ironspec.parsers._plan import extract_tasks
+
+        plan_path = Path(__file__).parent.parent / ".planning" / "phases" / "01-ir-schema-validation-script" / "01-02-PLAN.md"
+        if not plan_path.exists():
+            pytest.skip("Real PLAN.md not available")
+        body = plan_path.read_text().split("---", 2)[2]
+        tasks = extract_tasks(body)
+        assert len(tasks) == 2
+        for t in tasks:
+            assert t.get("parse_error") is not True, f"Task should not have parse_error: {t.get('name', 'unknown')}"
+
 
 class TestParsePlanFile:
     """Tests for parse_plan_file() function."""
@@ -408,3 +476,20 @@ class TestSmokeIntegration:
         # Should now have PlanNodes and TaskNodes
         assert "plan" in types, "Live parse should produce PlanNodes"
         assert "task" in types, "Live parse should produce TaskNodes"
+
+    def test_no_malformed_tasks_in_project(self, tmp_path: Path):
+        """parse_gsd_project on this project's .planning/ produces zero malformed tasks."""
+        from ironspec.parsers.gsd import parse_gsd_project
+
+        project_root = Path(__file__).parent.parent
+        planning = project_root / ".planning"
+        if not planning.exists():
+            pytest.skip("No .planning/ directory in project root")
+
+        temp_registry = tmp_path / "test-registry.json"
+        nodes = parse_gsd_project(project_root, registry_path=temp_registry)
+        task_nodes = [n for n in nodes if n.type == "task"]
+        malformed = [n for n in task_nodes if "Malformed" in n.title]
+        assert len(malformed) == 0, (
+            f"Found {len(malformed)} malformed tasks: {[n.title for n in malformed]}"
+        )
