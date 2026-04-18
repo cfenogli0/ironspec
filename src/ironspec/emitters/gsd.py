@@ -114,6 +114,9 @@ def emit_gsd(
     planning = output_path / ".planning"
 
     if overwrite and planning.exists():
+        # Safety check: refuse to delete if directory doesn't look like .planning/
+        if not (planning / "phases").is_dir() and not (planning / "ROADMAP.md").is_file():
+            raise ValueError(f"Refusing to delete {planning}: does not look like a .planning directory")
         shutil.rmtree(planning)
 
     if planning.exists():
