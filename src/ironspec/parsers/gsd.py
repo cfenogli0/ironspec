@@ -419,12 +419,18 @@ def parse_gsd_project(
     return nodes
 
 
-def parse_gsd_phase(phase_dir: Path) -> list:
+def parse_gsd_phase(phase_dir: Path, root: Path | None = None) -> list:
     """Parse a single GSD phase directory into IR nodes.
 
     Used for incremental re-parse. Does not create SpecNode.
+
+    Args:
+        phase_dir: Path to the phase directory.
+        root: Project root directory. If None, assumes standard
+            ``<root>/.planning/phases/<phase>/`` nesting (3 levels up).
     """
-    root = phase_dir.parent.parent.parent
+    if root is None:
+        root = phase_dir.parent.parent.parent
     project_slug = _project_slug(root)
 
     match = re.match(r"^(\d+(?:\.\d+)?)-(.+)$", phase_dir.name)
