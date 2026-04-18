@@ -66,8 +66,11 @@ def create_raw_import(
     Raw imports use source_tool=native to avoid the derived_from validator
     (they are roots of the derivation chain).
     """
-    content = source_path.read_text(encoding="utf-8")
-    checksum = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    raw_bytes = source_path.read_bytes()
+    content = raw_bytes.decode("utf-8")
+    # Use raw bytes for checksum to match file_checksum() behavior.
+    # read_text() strips BOM, causing divergence with read_bytes().
+    checksum = hashlib.sha256(raw_bytes).hexdigest()
     timestamp = datetime.now(timezone.utc).isoformat()
 
     return ContextNode(
