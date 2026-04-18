@@ -41,23 +41,12 @@ def emit_plan(plan_node, task_nodes: list, phase_num: str) -> tuple[str, list[Em
     data = _ext_data(plan_node)
     fm: dict = {}
 
-    # Phase string from extensions or derive
-    fm["phase"] = data.get("type", "execute")
-    # Use actual phase reference
-    if plan_node.source_file:
-        # Try to extract phase from source_file path
-        pass
-
     gsd_data = data
     plan_num = plan_node.id.split("-")[-1] if "-" in plan_node.id else "01"
 
-    fm["phase"] = f"{phase_num}-{_ext_data(plan_node).get('phase_slug', 'phase')}"
-    # Prefer the original phase from extensions if available
-    if "phase" in data and isinstance(data.get("phase"), str) and not data["phase"].startswith("{"):
-        pass  # Already set above
-
-    # Reconstruct GSD frontmatter from extensions.gsd
-    fm["phase"] = gsd_data.get("phase_slug", f"{phase_num}")
+    # Reconstruct phase frontmatter as "{num}-{slug}" (matching parser format)
+    phase_slug = gsd_data.get("phase_slug", "")
+    fm["phase"] = f"{phase_num}-{phase_slug}" if phase_slug else phase_num
     fm["plan"] = plan_num
     fm["type"] = gsd_data.get("type", "execute")
     fm["wave"] = gsd_data.get("wave", 1)
