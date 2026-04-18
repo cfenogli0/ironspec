@@ -7,3 +7,9 @@ import click
 def cli():
     """IronSpec - canonical IR for spec-driven development."""
     pass
+
+
+# Register subcommands
+from ironspec.cli.main import validate  # noqa: E402
+
+cli.add_command(validate)
