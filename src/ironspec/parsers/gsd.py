@@ -179,12 +179,6 @@ def parse_gsd_project(
         milestones = extract_milestones(body)
         phase_entries = extract_phases_from_roadmap(body)
 
-        context_parts = []
-        if overview:
-            context_parts.append(overview)
-        if milestones:
-            context_parts.append(f"Milestones:\n{milestones}")
-
         criteria = []
         for pe in phase_entries:
             sc = pe.get("success_criteria", [])
@@ -200,6 +194,15 @@ def parse_gsd_project(
                 )
             )
 
+        # Store milestones in extensions.data rather than encoding
+        # into context with an in-band "Milestones:" separator (WR-08).
+        ext_data: dict = {
+            "phase_count": len(phase_entries),
+            "roadmap_title": title,
+        }
+        if milestones:
+            ext_data["milestones"] = milestones
+
         spec_node = SpecNode(
             id=f"gsd-{project_slug}-spec",
             title=title,
@@ -207,7 +210,7 @@ def parse_gsd_project(
             type="spec",
             status="in_progress",
             goal=overview[:500] if overview else title,
-            context="\n\n".join(context_parts),
+            context=overview or "",
             source_tool="gsd",
             source_file=str(roadmap_path.relative_to(root)),
             imported_at=datetime.now(timezone.utc),
@@ -215,10 +218,7 @@ def parse_gsd_project(
             acceptance_criteria=criteria,
             extensions={
                 "tool": "gsd",
-                "data": {
-                    "phase_count": len(phase_entries),
-                    "roadmap_title": title,
-                },
+                "data": ext_data,
             },
         )
     else:

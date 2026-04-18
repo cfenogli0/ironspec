@@ -17,25 +17,21 @@ def emit_roadmap(spec_node, phase_nodes: list) -> str:
     lines.append(f"# {spec_node.title}")
     lines.append("")
 
-    # Overview
+    # Overview (context now contains only the overview, not milestones)
     if spec_node.context:
         lines.append("## Overview")
         lines.append("")
-        # Extract just the overview part (before "Milestones:")
-        overview = spec_node.context
-        if "Milestones:" in overview:
-            overview = overview.split("Milestones:")[0].strip()
-        lines.append(overview)
+        lines.append(spec_node.context.strip())
         lines.append("")
 
-    # Milestones (from context)
-    if spec_node.context and "Milestones:" in spec_node.context:
+    # Milestones (from extensions.data, no longer encoded in context)
+    spec_data = _ext_data(spec_node)
+    milestones = spec_data.get("milestones", "")
+    if milestones:
         lines.append("## Milestones")
         lines.append("")
-        ms_text = spec_node.context.split("Milestones:\n", 1)
-        if len(ms_text) > 1:
-            lines.append(ms_text[1].strip())
-            lines.append("")
+        lines.append(milestones.strip())
+        lines.append("")
 
     # Phases list
     lines.append("## Phases")
