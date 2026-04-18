@@ -169,6 +169,11 @@ def extract_tasks(plan_body: str) -> list[dict]:
     for block in blocks:
         try:
             escaped = _escape_bare_angles(block)
+            # Reject DOCTYPE declarations to prevent entity expansion
+            # attacks (billion-laughs). The _escape_bare_angles function
+            # often neutralizes these, but not reliably in all cases.
+            if "<!DOCTYPE" in block.upper():
+                raise ET.ParseError("DOCTYPE declarations are not allowed in task blocks")
             root = ET.fromstring(escaped)
             task_data = {
                 "type": root.attrib.get("type", "auto"),
