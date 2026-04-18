@@ -113,7 +113,12 @@ Plans:
   2. SpecKit emitter produces valid .specify/ structure from IR with provenance footer
   3. `SpecKit -> IR -> SpecKit` round-trip is lossless on 5 real specs (Gate 2)
   4. Constitution node created from SpecKit constitution.md (if constitution-as-node survived Phase 1)
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 04-01-PLAN.md -- SpecKit parser: .specify/ directory walking, feature extraction, ConstitutionNode, task correlation
+- [ ] 04-02-PLAN.md -- SpecKit emitter: .specify/ directory reconstruction with provenance footers
+- [ ] 04-03-PLAN.md -- Synthetic Gate 2 fixtures and round-trip testing on 5 specs
 
 ### Phase 5: Vault DAG Wiring
 **Goal**: IR nodes live in an Obsidian vault as a queryable DAG with correct relationship edges
@@ -159,7 +164,7 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 1. IR Schema & Validation Script | 3/3 | Complete | 2026-03-27 |
 | 2. Core Infrastructure | 3/3 | Complete   | 2026-03-30 |
 | 3. GSD Parser & Emitter | 0/4 | Not started | - |
-| 4. SpecKit Parser & Emitter | 0/TBD | Not started | - |
+| 4. SpecKit Parser & Emitter | 0/3 | Not started | - |
 | 5. Vault DAG Wiring | 0/TBD | Not started | - |
 | 6. Claude Code Skill | 0/TBD | Not started | - |
 | 7. Gate 3 Validation | 0/TBD | Not started | - |
