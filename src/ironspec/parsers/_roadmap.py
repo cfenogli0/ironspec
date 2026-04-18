@@ -111,11 +111,14 @@ def extract_phases_from_roadmap(roadmap_text: str) -> list[dict]:
 def _extract_field(body: str, field_name: str) -> str | None:
     """Extract a **Field**: value line from a phase detail block."""
     pattern = re.compile(
-        rf"\*\*{field_name}\*\*\s*:?\s*(.*?)(?=\n\*\*|\n>|\Z)",
+        rf"\*\*{field_name}\*\*\s*:?\s*(.*?)(?=\n\*\*|\n>|\n##|\Z)",
         re.DOTALL,
     )
     match = pattern.search(body)
-    return match.group(1).strip() if match else None
+    if not match:
+        return None
+    value = match.group(1).strip()
+    return value if value else None
 
 
 def _extract_success_criteria(body: str) -> list[str]:

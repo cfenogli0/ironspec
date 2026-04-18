@@ -69,8 +69,9 @@ def emit_roadmap(spec_node, phase_nodes: list) -> str:
         lines.append(f"### Phase {phase_num}: {pn.title}")
         lines.append("")
 
-        if pn.goal:
-            lines.append(f"**Goal** {pn.goal}")
+        # Always write **Goal** so the parser can distinguish an empty goal
+        # from a missing goal field (prevents regex bleed across sections)
+        lines.append(f"**Goal** {pn.goal}" if pn.goal else "**Goal**")
 
         if pn.depends_on:
             lines.append(f"**Depends on** {', '.join(pn.depends_on)}")

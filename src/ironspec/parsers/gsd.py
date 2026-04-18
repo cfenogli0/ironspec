@@ -370,7 +370,11 @@ def parse_gsd_project(
         phase_goal = ""
         phase_sc: list[AcceptanceCriterion] = []
         if phase_entry:
-            phase_goal = phase_entry.get("goal") or phase_entry.get("description", "")
+            goal_candidate = phase_entry.get("goal") or phase_entry.get("description", "")
+            # Don't use description as goal if it looks like a markdown heading
+            # (regex bleed from list pattern capturing next section)
+            if goal_candidate and not goal_candidate.startswith("#"):
+                phase_goal = goal_candidate
             for c in phase_entry.get("success_criteria", []):
                 if isinstance(c, str):
                     phase_sc.append(AcceptanceCriterion(description=c, verifiable=True))

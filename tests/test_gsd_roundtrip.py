@@ -618,10 +618,10 @@ class TestGate2:
     """Gate 2 execution: round-trip 5 GSD specs with structural variety.
 
     Specs:
-    1. This project's .planning/ (real, 7 phases)
+    1. This project's .planning/ (real, 3 phases, 13 plans)
     2. milestone-v1.0 (real, 3 phases with full artifacts)
-    3. Synthetic: decimal phases (2.1) + multiple plans per phase
-    4. Synthetic: auxiliary-rich (CONTEXT, RESEARCH, SUMMARY)
+    3. claude-web-import (real, 5 phases incl. decimal 999.1, 12 plans)
+    4. Synthetic: decimal phases (2.1) + multiple plans per phase
     5. Synthetic: minimal (one phase, one plan, no extras)
     """
 
@@ -678,28 +678,31 @@ class TestGate2:
         print(f"  Spec 2: {report.node_count_original} nodes, "
               f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
 
-    def test_gate2_spec3_decimal_phases(self, tmp_path: Path):
-        """Spec 3: Synthetic with decimal phases (2.1) and varying plan counts."""
+    def test_gate2_spec3_claude_web_import(self):
+        """Spec 3: claude-web-import (real, 5 phases incl. decimal 999.1, 12 plans)."""
+        cwi_root = Path.home() / "Dev/vaults/personal/projects/claude-web-import"
+        if not (cwi_root / ".planning" / "ROADMAP.md").exists():
+            pytest.skip("claude-web-import .planning/ not available")
+
+        report = self._run_roundtrip(cwi_root)
+        self._assert_gate2(report, "claude-web-import")
+        # Real project with 5 phases including decimal phase 999.1
+        assert report.node_count_original >= 10, "Should have spec + 5 phases + plans + tasks"
+        print(f"  Spec 3: {report.node_count_original} nodes, "
+              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
+
+    def test_gate2_spec4_decimal_phases(self, tmp_path: Path):
+        """Spec 4: Synthetic with decimal phases (2.1) and varying plan counts."""
         source = _build_synthetic_decimal_phases(tmp_path / "decimal")
         report = self._run_roundtrip(source)
         self._assert_gate2(report, "decimal-phases")
         # Decimal phase should parse and round-trip
         assert report.node_count_original >= 6, "Should have spec + phases + plans + tasks"
-        print(f"  Spec 3: {report.node_count_original} nodes, "
-              f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
-
-    def test_gate2_spec4_auxiliary_rich(self, tmp_path: Path):
-        """Spec 4: Synthetic with CONTEXT, RESEARCH, SUMMARY auxiliary files."""
-        source = _build_synthetic_auxiliary_rich(tmp_path / "auxiliary")
-        report = self._run_roundtrip(source)
-        self._assert_gate2(report, "auxiliary-rich")
-        # Should parse auxiliary files
-        assert report.node_count_original >= 4, "Should have spec + phase + plan + auxiliaries"
         print(f"  Spec 4: {report.node_count_original} nodes, "
               f"{len(report.diffs)} diffs, {len(report.unexplained_diffs)} unexplained")
 
     def test_gate2_spec5_minimal(self, tmp_path: Path):
-        """Spec 5: Minimal spec (one phase, one plan, no extras)."""
+        """Spec 5: Synthetic minimal (one phase, one plan, no extras)."""
         source = _build_synthetic_minimal(tmp_path / "minimal")
         report = self._run_roundtrip(source)
         self._assert_gate2(report, "minimal")

@@ -89,6 +89,11 @@ def emit_plan(plan_node, task_nodes: list, phase_num: str) -> tuple[str, list[Em
     lines.append("---")
     lines.append("")
 
+    # Plan title heading (parser extracts title from h1, so emit it back)
+    if plan_node.title and plan_node.title != f"Plan {plan_num}":
+        lines.append(f"# {plan_node.title}")
+        lines.append("")
+
     # Objective
     if plan_node.goal:
         lines.append("<objective>")
