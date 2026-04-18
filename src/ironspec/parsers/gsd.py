@@ -149,9 +149,10 @@ def parse_gsd_project(
         rel_path = str(roadmap_path.relative_to(root))
         current_checksum = file_checksum(roadmap_path)
 
-        if not registry.has_changed(rel_path, current_checksum):
-            # Unchanged - reuse existing node IDs
-            roadmap_raw_import_id = registry.get(rel_path)["node_id"]
+        entry = registry.get(rel_path) if not registry.has_changed(rel_path, current_checksum) else None
+        if entry and "node_id" in entry:
+            # Unchanged and valid registry entry - reuse existing node IDs
+            roadmap_raw_import_id = entry["node_id"]
         else:
             # Changed or new - create raw import
             raw_import = create_raw_import(roadmap_path, project_slug, rel_path)
@@ -266,9 +267,10 @@ def parse_gsd_project(
             if not registry.has_changed(rel_path, current_checksum):
                 # Unchanged file - reuse existing node IDs, skip re-parse
                 prior_entry = registry.get(rel_path)
-                if prior_entry:
+                if prior_entry and "node_id" in prior_entry:
                     phase_children.append(prior_entry["node_id"])
-                continue
+                    continue
+                # Registry corrupt - fall through to re-parse
 
             # Changed or new file - create raw import
             raw = create_raw_import(f, project_slug, rel_path)
@@ -276,7 +278,7 @@ def parse_gsd_project(
 
             # Check for prior entry (for supersedes link)
             prior_entry = registry.get(rel_path)
-            prior_node_id = prior_entry["node_id"] if prior_entry else None
+            prior_node_id = prior_entry.get("node_id") if prior_entry else None
 
             if node_type == "plan":
                 # Parse PLAN.md into PlanNode + TaskNodes
