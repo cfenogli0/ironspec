@@ -87,18 +87,6 @@ def _escape_bare_angles(block: str) -> str:
     return "\n".join(result_lines)
 
 
-def _unescape_xml(text: str | None) -> str | None:
-    """Unescape XML entities back to original characters.
-
-    ET.fromstring handles &lt; &gt; &amp; natively in .text properties,
-    so this is only needed if we manually process raw text. In practice,
-    ET already returns unescaped text from .text attributes, but we call
-    this as a safety net.
-    """
-    if text is None:
-        return None
-    return text.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-
 # Regex to extract XML sections from PLAN.md body
 _OBJECTIVE_RE = re.compile(r"<objective>\s*(.*?)\s*</objective>", re.DOTALL)
 _CONTEXT_RE = re.compile(r"<context>\s*(.*?)\s*</context>", re.DOTALL)
