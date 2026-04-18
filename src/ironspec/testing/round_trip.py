@@ -265,45 +265,46 @@ def round_trip_test(
     Returns:
         RoundTripReport with diffs, unexplained_diffs, and passed flag.
     """
-    cleanup = False
-    if work_dir is None:
-        work_dir = Path(tempfile.mkdtemp(prefix="ironspec-rt-"))
-        cleanup = False  # let OS handle temp cleanup
+    # Use TemporaryDirectory context managers to ensure cleanup
+    with tempfile.TemporaryDirectory(prefix="ironspec-rt-work-") as _work_tmp, \
+         tempfile.TemporaryDirectory(prefix="ironspec-rt-reg1-") as _reg1_tmp, \
+         tempfile.TemporaryDirectory(prefix="ironspec-rt-reg2-") as _reg2_tmp:
 
-    # Use temp registry paths to avoid polluting source or work dirs
-    import tempfile as _tf
-    orig_registry = Path(_tf.mkdtemp()) / "orig-registry.json"
-    rt_registry = Path(_tf.mkdtemp()) / "rt-registry.json"
+        if work_dir is None:
+            work_dir = Path(_work_tmp)
 
-    # Step 1: Parse original
-    original_nodes = parse_fn(source_dir, registry_path=orig_registry)
+        orig_registry = Path(_reg1_tmp) / "orig-registry.json"
+        rt_registry = Path(_reg2_tmp) / "rt-registry.json"
 
-    # Step 2: Emit to work_dir
-    emit_result = emit_fn(original_nodes, work_dir, overwrite=True)
+        # Step 1: Parse original
+        original_nodes = parse_fn(source_dir, registry_path=orig_registry)
 
-    # Collect emit-level warnings for explanation matching
-    emit_warnings = []
-    if emit_result and hasattr(emit_result, "warnings"):
-        emit_warnings = emit_result.warnings or []
+        # Step 2: Emit to work_dir
+        emit_result = emit_fn(original_nodes, work_dir, overwrite=True)
 
-    # Step 3: Re-parse emitted output
-    round_tripped_nodes = parse_fn(work_dir, registry_path=rt_registry)
+        # Collect emit-level warnings for explanation matching
+        emit_warnings = []
+        if emit_result and hasattr(emit_result, "warnings"):
+            emit_warnings = emit_result.warnings or []
 
-    # Step 4: Filter raw imports from both lists
-    filtered_original = [n for n in original_nodes if not _is_raw_import(n)]
-    filtered_rt = [n for n in round_tripped_nodes if not _is_raw_import(n)]
+        # Step 3: Re-parse emitted output
+        round_tripped_nodes = parse_fn(work_dir, registry_path=rt_registry)
 
-    # Step 5: Compare nodes
-    diffs = compare_nodes(filtered_original, filtered_rt, emit_warnings)
+        # Step 4: Filter raw imports from both lists
+        filtered_original = [n for n in original_nodes if not _is_raw_import(n)]
+        filtered_rt = [n for n in round_tripped_nodes if not _is_raw_import(n)]
 
-    # Step 6: Separate unexplained diffs
-    unexplained = [d for d in diffs if d.explained_by is None]
+        # Step 5: Compare nodes
+        diffs = compare_nodes(filtered_original, filtered_rt, emit_warnings)
 
-    return RoundTripReport(
-        source_dir=str(source_dir),
-        node_count_original=len(filtered_original),
-        node_count_round_tripped=len(filtered_rt),
-        diffs=diffs,
-        unexplained_diffs=unexplained,
-        passed=len(unexplained) == 0,
-    )
+        # Step 6: Separate unexplained diffs
+        unexplained = [d for d in diffs if d.explained_by is None]
+
+        return RoundTripReport(
+            source_dir=str(source_dir),
+            node_count_original=len(filtered_original),
+            node_count_round_tripped=len(filtered_rt),
+            diffs=diffs,
+            unexplained_diffs=unexplained,
+            passed=len(unexplained) == 0,
+        )
