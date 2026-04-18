@@ -142,11 +142,13 @@ def parse_gsd_project(
     nodes = []
     all_warnings: list[ParseWarning] = []
     phase_entries = []
+    seen_paths: set[str] = set()  # Track all file paths for registry pruning
 
     # Parse ROADMAP.md
     roadmap_raw_import = None
     if roadmap_path.is_file():
         rel_path = str(roadmap_path.relative_to(root))
+        seen_paths.add(rel_path)
         current_checksum = file_checksum(roadmap_path)
 
         entry = registry.get(rel_path) if not registry.has_changed(rel_path, current_checksum) else None
@@ -261,6 +263,7 @@ def parse_gsd_project(
                 continue
 
             rel_path = str(f.relative_to(root))
+            seen_paths.add(rel_path)
             current_checksum = file_checksum(f)
 
             # Supersedes check (D-16)
@@ -412,6 +415,9 @@ def parse_gsd_project(
 
     spec_node.children = spec_children
     nodes.append(spec_node)
+
+    # Prune stale entries for deleted/renamed files
+    registry.prune(seen_paths)
 
     # Save registry after parse
     registry.save(registry_path)

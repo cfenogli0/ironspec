@@ -50,6 +50,20 @@ class Registry:
         """Update registry entry for a file."""
         self._data[rel_path] = {"node_id": node_id, "checksum": checksum}
 
+    def prune(self, existing_paths: set[str]) -> list[str]:
+        """Remove entries for files that no longer exist.
+
+        Args:
+            existing_paths: Set of relative paths that currently exist.
+
+        Returns:
+            List of pruned relative paths.
+        """
+        stale = [p for p in self._data if p not in existing_paths]
+        for p in stale:
+            del self._data[p]
+        return stale
+
 
 def file_checksum(path: Path) -> str:
     """Compute SHA-256 checksum of a file."""
