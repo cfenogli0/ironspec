@@ -256,6 +256,9 @@ def emit_gsd(
             plan_path.write_text(plan_content, encoding="utf-8")
             result.output_files.append(str(plan_path))
 
+        # Track emitted filenames to detect collisions
+        emitted_filenames: set[str] = set()
+
         # Emit auxiliary context files
         for ctx in ctx_by_phase.get(pn.id, []):
             source_type = _ext_data(ctx).get("source_type", "context")
@@ -264,6 +267,15 @@ def emit_gsd(
                 filename = Path(ctx.source_file).name
             else:
                 filename = _source_type_to_filename(source_type, phase_num)
+            # Deduplicate filename to avoid silent overwrites
+            if filename in emitted_filenames:
+                stem = Path(filename).stem
+                suffix = Path(filename).suffix
+                counter = 2
+                while f"{stem}-{counter}{suffix}" in emitted_filenames:
+                    counter += 1
+                filename = f"{stem}-{counter}{suffix}"
+            emitted_filenames.add(filename)
             ctx_path = phase_dir / filename
 
             body = getattr(ctx, "content", "")
@@ -279,6 +291,15 @@ def emit_gsd(
                 filename = Path(rn.source_file).name
             else:
                 filename = _source_type_to_filename(source_type, phase_num)
+            # Deduplicate filename to avoid silent overwrites
+            if filename in emitted_filenames:
+                stem = Path(filename).stem
+                suffix = Path(filename).suffix
+                counter = 2
+                while f"{stem}-{counter}{suffix}" in emitted_filenames:
+                    counter += 1
+                filename = f"{stem}-{counter}{suffix}"
+            emitted_filenames.add(filename)
             rn_path = phase_dir / filename
 
             body = getattr(rn, "content", "")
