@@ -225,6 +225,11 @@ def parse_speckit_project(
             constitution_path, project_slug, raw_import_id, root
         )
         nodes.append(constitution_node)
+        registry.update(
+            str(constitution_path.relative_to(root)),
+            constitution_node.id,
+            checksums["constitution.md"],
+        )
 
     # -----------------------------------------------------------------------
     # Parse specification.md -> PhaseNodes (one per feature)
@@ -239,6 +244,11 @@ def parse_speckit_project(
         # Parse constraints from technical-plan.md now so we can apply to PhaseNodes
         if tech_plan_path.is_file():
             constraints_list = extract_constraints(tech_plan_path)
+            registry.update(
+                str(tech_plan_path.relative_to(root)),
+                raw_import_id,
+                checksums["technical-plan.md"],
+            )
 
         for feature in features:
             feature_num = feature["number"]
@@ -301,6 +311,12 @@ def parse_speckit_project(
             phase_nodes.append(phase_node)
             all_warnings.extend(phase_warnings)
 
+        registry.update(
+            str(spec_path.relative_to(root)),
+            f"speckit-{project_slug}-spec",
+            checksums["specification.md"],
+        )
+
     # -----------------------------------------------------------------------
     # Parse tasks.md -> TaskNodes + correlation
     # -----------------------------------------------------------------------
@@ -312,6 +328,11 @@ def parse_speckit_project(
 
     if tasks_path.is_file():
         task_nodes = parse_tasks(tasks_path, project_slug, raw_import_id, root)
+        registry.update(
+            str(tasks_path.relative_to(root)),
+            raw_import_id,
+            checksums["tasks.md"],
+        )
 
         if task_nodes:
             matched, orphan_tasks = correlate_tasks(task_nodes, feature_map)
