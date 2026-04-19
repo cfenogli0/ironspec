@@ -35,7 +35,7 @@ def parse_provenance_footer(content: str) -> dict | None:
         return None
 
     return {
-        "source_tool": match.group(1).rstrip(","),
-        "node_id": match.group(2).rstrip(","),
-        "schema_version": match.group(3).rstrip(","),
+        "source_tool": match.group(1),
+        "node_id": match.group(2),
+        "schema_version": match.group(3),
     }
