@@ -234,6 +234,9 @@ def emit_gsd(
 
         phase_num = _ext_data(pn).get("phase_number", "01")
 
+        # Track emitted filenames to detect collisions
+        emitted_filenames: set[str] = set()
+
         # Emit PLAN.md files
         for plan in plans_by_phase.get(pn.id, []):
             plan_tasks = []
@@ -248,16 +251,13 @@ def emit_gsd(
 
             # Derive plan filename
             plan_data = _ext_data(plan)
-            plan_num = str(plan_data.get("wave", "01")).zfill(2)
             # Try to get plan number from extensions
             gsd_plan_num = plan.id.split("-")[-1] if "-" in plan.id else "01"
             plan_filename = f"{phase_num}-{gsd_plan_num}-PLAN.md"
             plan_path = phase_dir / plan_filename
             plan_path.write_text(plan_content, encoding="utf-8")
             result.output_files.append(str(plan_path))
-
-        # Track emitted filenames to detect collisions
-        emitted_filenames: set[str] = set()
+            emitted_filenames.add(plan_filename)
 
         # Emit auxiliary context files
         for ctx in ctx_by_phase.get(pn.id, []):
