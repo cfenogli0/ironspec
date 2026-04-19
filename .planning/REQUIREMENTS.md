@@ -66,11 +66,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Skill
 
-- [ ] **SKLL-01**: `spec-translate` Claude Code skill installed and runnable via `/spec-translate <path>`
-- [ ] **SKLL-02**: Skill runs end-to-end from foreign spec file to vault node without manual intervention
-- [ ] **SKLL-03**: `--dry-run` mode parses and validates without vault writes
-- [ ] **SKLL-04**: Session report filed to vault on every run
-- [ ] **SKLL-05**: Error handling: crash report filed to vault, no partial state left
+- [x] **SKLL-01**: `spec-translate` Claude Code skill installed and runnable via `/spec-translate <path>`
+- [x] **SKLL-02**: Skill runs end-to-end from foreign spec file to vault node without manual intervention
+- [x] **SKLL-03**: `--dry-run` mode parses and validates without vault writes
+- [x] **SKLL-04**: Session report filed to vault on every run
+- [x] **SKLL-05**: Error handling: crash report filed to vault, no partial state left
 
 ### Infrastructure
 
@@ -162,11 +162,11 @@ Deferred to future release. Tracked but not in current roadmap.
 | VALT-06 | Phase 5 | Pending |
 | VALT-07 | Phase 5 | Pending |
 | VALT-08 | Phase 5 | Pending |
-| SKLL-01 | Phase 6 | Pending |
-| SKLL-02 | Phase 6 | Pending |
-| SKLL-03 | Phase 6 | Pending |
-| SKLL-04 | Phase 6 | Pending |
-| SKLL-05 | Phase 6 | Pending |
+| SKLL-01 | Phase 6 | Complete (06-02) |
+| SKLL-02 | Phase 6 | Complete (06-01) |
+| SKLL-03 | Phase 6 | Complete (06-01) |
+| SKLL-04 | Phase 6 | Complete (06-01) |
+| SKLL-05 | Phase 6 | Complete (06-01) |
 | INFR-01 | Phase 2 | Complete (02-01) |
 | INFR-02 | Phase 2 | Complete |
 | INFR-03 | Phase 2 | Complete (02-01) |

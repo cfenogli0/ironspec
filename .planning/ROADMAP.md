@@ -149,8 +149,8 @@ Plans:
 **Plans:** 2 plans
 
 Plans:
-- [ ] 06-01-PLAN.md -- ironspec translate CLI command with pipeline orchestration, dry-run, session/crash reports, and integration tests
-- [ ] 06-02-PLAN.md -- Claude Code SKILL.md wrapper with LLM escalation handling and human verification
+- [x] 06-01-PLAN.md -- ironspec translate CLI command with pipeline orchestration, dry-run, session/crash reports, and integration tests (2026-04-19)
+- [x] 06-02-PLAN.md -- Claude Code SKILL.md wrapper with LLM escalation handling and human verification (2026-04-19)
 
 ### Phase 7: Gate 3 Validation
 **Goal**: Pipeline stability proven on stranger specs with no new warning categories
