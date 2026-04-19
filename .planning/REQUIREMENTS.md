@@ -27,7 +27,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Parsing
 
 - [x] **PARS-01**: GSD parser extracts one IR node per phase from ROADMAP.md + phase directories
-- [ ] **PARS-02**: SpecKit parser extracts one IR node per feature from .specify/ structure
+- [x] **PARS-02**: SpecKit parser extracts one IR node per feature from .specify/ structure
 - [x] **PARS-03**: Parsers detect feature boundaries automatically (heading structure, directory layout)
 - [x] **PARS-04**: Raw import node created before IR node on every parse, with SHA-256 checksum
 - [x] **PARS-05**: Every unmapped source field produces an explicit parse_warning (no silent drops)
@@ -39,7 +39,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Emission
 
 - [x] **EMIT-01**: GSD emitter produces valid PLAN.md structure from IR node
-- [ ] **EMIT-02**: SpecKit emitter produces valid .specify/ structure from IR node
+- [x] **EMIT-02**: SpecKit emitter produces valid .specify/ structure from IR node
 - [x] **EMIT-03**: Emitters generate emit_warnings for fields that can't be expressed in target format
 - [x] **EMIT-04**: Emitted files carry IronSpec provenance attribution footer
 - [x] **EMIT-05**: Emitters are read-only against IR documents (never modify source IR)
@@ -135,7 +135,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | VALD-04 | Phase 1 | Complete (01-02) |
 | VALD-05 | Phase 1 | Complete (01-03) |
 | PARS-01 | Phase 3 | Complete |
-| PARS-02 | Phase 4 | Pending |
+| PARS-02 | Phase 4 | Complete |
 | PARS-03 | Phase 3 | Complete |
 | PARS-04 | Phase 3 | Complete |
 | PARS-05 | Phase 3 | Complete |
@@ -144,7 +144,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | PARS-08 | Phase 3 | Complete |
 | PARS-09 | Phase 3 | Complete |
 | EMIT-01 | Phase 3 | Complete |
-| EMIT-02 | Phase 4 | Pending |
+| EMIT-02 | Phase 4 | Complete |
 | EMIT-03 | Phase 3 | Complete |
 | EMIT-04 | Phase 3 | Complete |
 | EMIT-05 | Phase 3 | Complete |
