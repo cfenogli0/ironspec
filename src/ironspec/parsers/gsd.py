@@ -414,6 +414,20 @@ def parse_gsd_project(
         spec_children.append(phase_id)
 
     spec_node.children = spec_children
+
+    # D-06/D-07/D-08: parse convention files if present
+    from ironspec.parsers._conventions import discover_convention_files, parse_convention_files
+    convention_files = discover_convention_files(root)
+    if convention_files:
+        const_node, conv_warnings = parse_convention_files(
+            convention_files, project_slug, root, registry
+        )
+        if const_node:
+            nodes.append(const_node)
+            spec_node.governed_by = [const_node.id]
+            spec_children.append(const_node.id)
+        all_warnings.extend(conv_warnings)
+
     nodes.append(spec_node)
 
     # Prune stale entries for deleted/renamed files
