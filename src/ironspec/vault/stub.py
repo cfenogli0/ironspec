@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from ironspec.io.frontmatter import write_frontmatter
 from ironspec.models.base import CURRENT_SCHEMA_VERSION
+
+_SAFE_NODE_ID_RE = re.compile(r'^[a-zA-Z0-9_\-\.]+$')
 
 
 def generate_stub(node_id: str, vault_path: Path, project: str) -> Path:
@@ -14,6 +17,8 @@ def generate_stub(node_id: str, vault_path: Path, project: str) -> Path:
     The stub has status=stub and a minimal frontmatter to satisfy Dataview queries.
     Body notes the node is referenced but not yet imported.
     """
+    if not _SAFE_NODE_ID_RE.match(node_id):
+        raise ValueError(f"Unsafe node_id for stub generation: {node_id!r}")
     stub_path = vault_path / "specs" / project / f"{node_id}.md"
     metadata = {
         "id": node_id,
