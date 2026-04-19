@@ -99,9 +99,7 @@ Plans:
 - [x] 03-03-PLAN.md -- GSD emitter: ROADMAP.md + PLAN.md reconstruction with provenance footers
 - [x] 03-04-PLAN.md -- Round-trip test harness and Gate 2 execution on 5 real GSD specs
 
-> **OPEN RESEARCH QUESTION: Cross-tool re-import provenance.** When a spec goes
-> `GSD -> IR -> SpecKit -> edit -> re-parse`, lineage back to the original GSD-derived
-> IR node is not automatic. Flag for researchers before committing to an approach.
+> Cross-tool re-import provenance assigned to Phase 5 (success criterion 6).
 > See PARS-09 (supersedes chain) and EMIT-06 (cross-tool provenance marker).
 
 ### Phase 4: SpecKit Parser & Emitter
@@ -130,6 +128,7 @@ Plans:
   3. Stubs generated for missing dependency targets (no broken links)
   4. `assert_vault_access` prevents any write outside `$VAULT_PATH/specs/`
   5. 25+ Dataview queries return correct results against a populated test vault
+  6. Cross-tool re-import provenance: `GSD -> IR -> SpecKit -> edit -> re-parse` produces lineage back to original GSD-derived IR node via supersedes chain and cross-tool provenance markers (resolves PARS-09/EMIT-06 open research question)
 **Plans**: TBD
 
 ### Phase 6: Claude Code Skill
