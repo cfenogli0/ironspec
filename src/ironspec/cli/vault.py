@@ -57,6 +57,7 @@ def vault_write(project_root: str, vault_path: str, project: str, tool: str) -> 
             )
             sys.exit(1)
         elif gsd_n >= speckit_n:
+            # Tie-break: GSD wins when confidence is equal
             tool = "gsd"
         else:
             tool = "speckit"
