@@ -399,6 +399,38 @@ def parse_speckit_project(
     nodes.append(spec_node)
 
     # -----------------------------------------------------------------------
+    # D-03: Read provenance footers from parsed .md files and populate
+    # supersedes/origin_id for cross-tool re-imports.
+    # D-02: auto-deprecate original node when superseded.
+    # T-05-08: only trigger for cross-tool footers (source_tool != "speckit").
+    # -----------------------------------------------------------------------
+    from ironspec.parsers._provenance import parse_provenance_footer
+    node_index = {n.id: n for n in nodes if hasattr(n, "id")}
+    for node in nodes:
+        source_file = getattr(node, "source_file", None)
+        if not source_file:
+            continue
+        file_path = root / source_file
+        if not file_path.is_file():
+            continue
+        try:
+            content = file_path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        prov = parse_provenance_footer(content)
+        if prov is None:
+            continue
+        # T-05-08: only trigger cross-tool supersedes when source_tool differs
+        if prov["source_tool"] == "speckit":
+            continue
+        node.supersedes = prov["node_id"]
+        node.origin_id = prov["node_id"]
+        # D-02: auto-deprecate original node if found in current parse
+        original = node_index.get(prov["node_id"])
+        if original is not None:
+            original.status = "deprecated"
+
+    # -----------------------------------------------------------------------
     # Save registry and prune stale entries
     # -----------------------------------------------------------------------
     seen_paths: set[str] = {str(p.relative_to(root)) for p in present_files.values()}
