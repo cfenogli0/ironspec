@@ -246,3 +246,89 @@ def gsd_plan_with_code_blocks() -> str:
         "</task>\n\n"
         "</tasks>\n"
     )
+
+
+@pytest.fixture
+def speckit_project_tree(tmp_path: Path) -> Path:
+    """Create a full .specify/ directory with all 4 SpecKit files."""
+    specify = tmp_path / ".specify"
+    specify.mkdir()
+
+    # specification.md with 2 features
+    (specify / "specification.md").write_text(
+        "---\ntitle: My SpecKit Project\n---\n\n"
+        "# My SpecKit Project\n\n"
+        "## Feature 1: User Authentication\n\n"
+        "Users must be able to register and log in securely.\n\n"
+        "### Acceptance Criteria\n\n"
+        "- [ ] User can register with email and password\n"
+        "- [ ] User can log in and receive a session token\n\n"
+        "### In Scope\n\n"
+        "- Registration form\n"
+        "- Login endpoint\n\n"
+        "### Out of Scope\n\n"
+        "- Social login\n\n"
+        "## Feature 2: Dashboard\n\n"
+        "Users can view a personalized dashboard after login.\n\n"
+        "### Acceptance Criteria\n\n"
+        "- [ ] Dashboard displays user stats\n\n"
+        "### In Scope\n\n"
+        "- Stats widgets\n\n"
+        "### Out of Scope\n\n"
+        "- Real-time updates\n",
+        encoding="utf-8",
+    )
+
+    # constitution.md with 3 bold-titled principles
+    (specify / "constitution.md").write_text(
+        "---\ntitle: Project Constitution\n---\n\n"
+        "# Project Constitution\n\n"
+        "1. **Security First**: All endpoints must be authenticated.\n"
+        "2. **Simplicity**: Prefer simple solutions over clever ones.\n"
+        "3. **Testability**: Every feature must have automated tests.\n",
+        encoding="utf-8",
+    )
+
+    # technical-plan.md with a Constraints section
+    (specify / "technical-plan.md").write_text(
+        "---\ntitle: Technical Plan\n---\n\n"
+        "# Technical Plan\n\n"
+        "## Stack\n\n"
+        "Python 3.11, FastAPI, PostgreSQL.\n\n"
+        "## Constraints\n\n"
+        "- Python 3.11+ required\n"
+        "- No external auth services\n"
+        "- Must pass CI before merge\n",
+        encoding="utf-8",
+    )
+
+    # tasks.md with 4 tasks: 2 under Feature 1, 2 under Feature 2
+    (specify / "tasks.md").write_text(
+        "---\ntitle: Tasks\n---\n\n"
+        "# Tasks\n\n"
+        "## Feature 1: User Authentication\n\n"
+        "- [x] Implement registration endpoint\n"
+        "- [ ] Implement login endpoint\n\n"
+        "## Feature 2: Dashboard\n\n"
+        "- [x] Build stats widgets\n"
+        "- [x] Wire dashboard data\n",
+        encoding="utf-8",
+    )
+
+    return tmp_path
+
+
+@pytest.fixture
+def speckit_minimal_tree(tmp_path: Path) -> Path:
+    """Create a minimal .specify/ with only specification.md (1 feature)."""
+    specify = tmp_path / ".specify"
+    specify.mkdir()
+
+    (specify / "specification.md").write_text(
+        "# Minimal Project\n\n"
+        "## Feature 1: Core Feature\n\n"
+        "The one core feature of this project.\n",
+        encoding="utf-8",
+    )
+
+    return tmp_path
