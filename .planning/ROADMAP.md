@@ -146,7 +146,11 @@ Plans:
   2. Skill completes full pipeline (parse -> validate -> vault write) without manual intervention
   3. `--dry-run` mode parses and validates without writing to vault
   4. Session report filed to vault on every run; crash report filed on failure with no partial state
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+- [ ] 06-01-PLAN.md -- ironspec translate CLI command with pipeline orchestration, dry-run, session/crash reports, and integration tests
+- [ ] 06-02-PLAN.md -- Claude Code SKILL.md wrapper with LLM escalation handling and human verification
 
 ### Phase 7: Gate 3 Validation
 **Goal**: Pipeline stability proven on stranger specs with no new warning categories
@@ -171,5 +175,5 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 3. GSD Parser & Emitter | 4/4 | Complete | 2026-04-18 |
 | 4. SpecKit Parser & Emitter | 3/3 | Complete   | 2026-04-19 |
 | 5. Vault DAG Wiring | 0/4 | Not started | - |
-| 6. Claude Code Skill | 0/TBD | Not started | - |
+| 6. Claude Code Skill | 0/2 | Not started | - |
 | 7. Gate 3 Validation | 0/TBD | Not started | - |
