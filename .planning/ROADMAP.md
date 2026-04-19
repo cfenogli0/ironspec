@@ -129,7 +129,12 @@ Plans:
   4. `assert_vault_access` prevents any write outside `$VAULT_PATH/specs/`
   5. 25+ Dataview queries return correct results against a populated test vault
   6. Cross-tool re-import provenance: `GSD -> IR -> SpecKit -> edit -> re-parse` produces lineage back to original GSD-derived IR node via supersedes chain and cross-tool provenance markers (resolves PARS-09/EMIT-06 open research question)
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 05-01-PLAN.md -- Model extension (origin_id), provenance footer parser, GSD convention file parser
+- [ ] 05-02-PLAN.md -- Vault writer core: path routing, boundary enforcement, wikilinks, stubs, warning reports
+- [ ] 05-03-PLAN.md -- Static test vault fixtures, 25+ Dataview query tests, CLI vault write command
 
 ### Phase 6: Claude Code Skill
 **Goal**: spec-translate skill runs end-to-end from foreign spec to vault node without manual intervention
@@ -164,6 +169,6 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 2. Core Infrastructure | 3/3 | Complete   | 2026-03-30 |
 | 3. GSD Parser & Emitter | 4/4 | Complete | 2026-04-18 |
 | 4. SpecKit Parser & Emitter | 3/3 | Complete   | 2026-04-19 |
-| 5. Vault DAG Wiring | 0/TBD | Not started | - |
+| 5. Vault DAG Wiring | 0/3 | Not started | - |
 | 6. Claude Code Skill | 0/TBD | Not started | - |
 | 7. Gate 3 Validation | 0/TBD | Not started | - |
