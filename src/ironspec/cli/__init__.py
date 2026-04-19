@@ -17,3 +17,7 @@ cli.add_command(validate)
 from ironspec.cli.vault import vault  # noqa: E402
 
 cli.add_command(vault)
+
+from ironspec.cli.translate import translate  # noqa: E402
+
+cli.add_command(translate)
