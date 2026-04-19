@@ -309,4 +309,18 @@ def emit_gsd(
             write_frontmatter(rn_path, fm, body_with_footer)
             result.output_files.append(str(rn_path))
 
+    # D-05: Emit ConstitutionNode as GSD convention file
+    constitution_nodes = [n for n in nodes if n.type == "constitution"]
+    if constitution_nodes:
+        from ironspec.emitters._conventions_emit import emit_conventions
+        const_node = constitution_nodes[0]
+        const_content, const_warnings = emit_conventions(const_node, build_provenance_footer)
+        result.warnings.extend(const_warnings)
+        if const_content:
+            codebase_dir = planning / "codebase"
+            codebase_dir.mkdir(parents=True, exist_ok=True)
+            conv_path = codebase_dir / "CONVENTIONS.md"
+            conv_path.write_text(const_content, encoding="utf-8")
+            result.output_files.append(str(conv_path))
+
     return result
