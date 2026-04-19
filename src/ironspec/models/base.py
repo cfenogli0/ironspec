@@ -64,6 +64,7 @@ class IRNode(BaseModel):
     related: list[str] = []
     derived_from: Optional[str] = None
     supersedes: Optional[str] = None
+    origin_id: Optional[str] = None
     governed_by: list[str] = []
 
     # State
