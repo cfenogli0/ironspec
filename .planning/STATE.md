@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 04 Plan 01 complete
-last_updated: "2026-04-19T00:23:41Z"
-last_activity: 2026-04-19 -- Phase 04 Plan 01 executed (SpecKit parser)
+stopped_at: Phase 04 Plan 02 complete
+last_updated: "2026-04-19T00:57:00Z"
+last_activity: 2026-04-19 -- Phase 04 Plan 02 executed (SpecKit emitter)
 progress:
   total_phases: 7
   completed_phases: 3
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 ## Current Position
 
 Phase: 04 (speckit-parser-emitter) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Executing Phase 04
-Last activity: 2026-04-19 -- Phase 04 Plan 01 complete (SpecKit parser)
+Last activity: 2026-04-19 -- Phase 04 Plan 02 complete (SpecKit emitter)
 
 Progress: [████████░░] 87%
 
@@ -62,6 +62,7 @@ Progress: [████████░░] 87%
 | Phase 03-gsd-parser-emitter P06 | 5min | 2 tasks | 3 files |
 | Phase 03 P07 | 4min | 1 tasks | 4 files |
 | Phase 04-speckit-parser-emitter P01 | 19min | 2 tasks | 8 files |
+| Phase 04-speckit-parser-emitter P02 | 12min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -115,6 +116,10 @@ Recent decisions affecting current work:
 - [Phase 04-01]: speckit.status_inferred warning always emitted on PhaseNodes (even no-task case, status=draft still 'inferred')
 - [Phase 04-01]: SpecNode.acceptance_criteria synthetic criterion "All features complete" satisfies min_length=1 Pydantic validator on SpecNode
 - [Phase 04-01]: Raw import uses source_tool=native, derived_from=None (root of derivation chain), consistent with GSD raw import pattern
+- [Phase 04-02]: emit_constitution and emit_tasks return (str, list[EmitWarning]) tuples; emit_specification returns str only (no warning path)
+- [Phase 04-02]: build_provenance_footer, EmitResult, _ext_data, _is_raw_import reused directly from gsd.py with no duplication
+- [Phase 04-02]: constitution.md omitted (no warning) when no ConstitutionNode present; tasks.md omitted when no TaskNodes present
+- [Phase 04-02]: Feature order resolved from spec_node.children (insertion order) with extensions.data.feature_number fallback
 
 ### Pending Todos
 
@@ -129,6 +134,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-19T00:23:41Z
-Stopped at: Phase 04 Plan 01 complete (SpecKit parser)
-Resume file: .planning/phases/04-speckit-parser-emitter/04-01-SUMMARY.md
+Last session: 2026-04-19T00:57:00Z
+Stopped at: Phase 04 Plan 02 complete (SpecKit emitter)
+Resume file: .planning/phases/04-speckit-parser-emitter/04-02-SUMMARY.md

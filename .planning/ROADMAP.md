@@ -117,7 +117,7 @@ Plans:
 
 Plans:
 - [x] 04-01-PLAN.md -- SpecKit parser: .specify/ directory walking, feature extraction, ConstitutionNode, task correlation
-- [ ] 04-02-PLAN.md -- SpecKit emitter: .specify/ directory reconstruction with provenance footers
+- [x] 04-02-PLAN.md -- SpecKit emitter: .specify/ directory reconstruction with provenance footers
 - [ ] 04-03-PLAN.md -- Synthetic Gate 2 fixtures and round-trip testing on 5 specs
 
 ### Phase 5: Vault DAG Wiring
@@ -164,7 +164,7 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 1. IR Schema & Validation Script | 3/3 | Complete | 2026-03-27 |
 | 2. Core Infrastructure | 3/3 | Complete   | 2026-03-30 |
 | 3. GSD Parser & Emitter | 4/4 | Complete | 2026-04-18 |
-| 4. SpecKit Parser & Emitter | 1/3 | In progress | - |
+| 4. SpecKit Parser & Emitter | 2/3 | In progress | - |
 | 5. Vault DAG Wiring | 0/TBD | Not started | - |
 | 6. Claude Code Skill | 0/TBD | Not started | - |
 | 7. Gate 3 Validation | 0/TBD | Not started | - |
