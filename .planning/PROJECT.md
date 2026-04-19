@@ -32,8 +32,8 @@ translation has known, documented loss. No silent drops, ever.
 - [ ] `extensions` field used only with written justification; fields appearing in >30% of specs promoted to core
 - [ ] GSD parser/emitter with zero silent loss on 5 real specs
 - [x] SpecKit parser/emitter with zero silent loss on 5 real specs -- Validated in Phase 4
-- [ ] Obsidian vault DAG wiring with raw import nodes, IR nodes, and constitution nodes
-- [ ] 25+ Dataview queries functional against populated vault
+- [x] Obsidian vault DAG wiring with raw import nodes, IR nodes, and constitution nodes -- Validated in Phase 5
+- [x] 25+ Dataview queries functional against populated vault -- Validated in Phase 5 (30 query contract tests)
 - [ ] `spec-translate` Claude Code skill with vault boundary enforcement
 - [ ] Gate 3 validation: two consecutive clean batches of 10 stranger specs
 
