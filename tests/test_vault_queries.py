@@ -258,7 +258,11 @@ class TestDataviewContracts:
                 no_ac_specs.append(f.name)
         # stub nodes typically lack acceptance_criteria - that's fine, just verify we can detect them
         # This verifies the query can distinguish nodes with/without the field
-        all_specs = [(f, read_frontmatter(f)[0]) for f in spec_files if read_frontmatter(f)[0].get("type") == "spec"]
+        all_specs = []
+        for f in spec_files:
+            fm, _ = read_frontmatter(f)
+            if fm.get("type") == "spec":
+                all_specs.append((f, fm))
         assert len(all_specs) > 0
 
     # Q18 - SPECS WITH UNVERIFIABLE CRITERIA
