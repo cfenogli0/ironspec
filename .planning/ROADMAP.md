@@ -27,7 +27,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: IR Schema & Validation Script** - Stabilize the canonical schema against real specs with iterative validation (completed 2026-03-27)
 - [x] **Phase 2: Core Infrastructure** - Python package, Pydantic models, CLI, and validation command (completed 2026-03-30)
 - [ ] **Phase 3: GSD Parser & Emitter** - Parse GSD specs to IR and emit back with zero silent loss
-- [ ] **Phase 4: SpecKit Parser & Emitter** - Parse SpecKit specs to IR and emit back with zero silent loss
+- [x] **Phase 4: SpecKit Parser & Emitter** - Parse SpecKit specs to IR and emit back with zero silent loss (completed 2026-04-19)
 - [ ] **Phase 5: Vault DAG Wiring** - File IR nodes into Obsidian vault with relationship edges and Dataview queries
 - [ ] **Phase 6: Claude Code Skill** - spec-translate skill with vault boundary enforcement and session reporting
 - [ ] **Phase 7: Gate 3 Validation** - Stranger spec validation proving pipeline stability
@@ -113,12 +113,12 @@ Plans:
   2. SpecKit emitter produces valid .specify/ structure from IR with provenance footer
   3. `SpecKit -> IR -> SpecKit` round-trip is lossless on 5 real specs (Gate 2)
   4. Constitution node created from SpecKit constitution.md (if constitution-as-node survived Phase 1)
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 04-01-PLAN.md -- SpecKit parser: .specify/ directory walking, feature extraction, ConstitutionNode, task correlation
 - [x] 04-02-PLAN.md -- SpecKit emitter: .specify/ directory reconstruction with provenance footers
-- [ ] 04-03-PLAN.md -- Synthetic Gate 2 fixtures and round-trip testing on 5 specs
+- [x] 04-03-PLAN.md -- Synthetic Gate 2 fixtures and round-trip testing on 5 specs
 
 ### Phase 5: Vault DAG Wiring
 **Goal**: IR nodes live in an Obsidian vault as a queryable DAG with correct relationship edges
@@ -164,7 +164,7 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 1. IR Schema & Validation Script | 3/3 | Complete | 2026-03-27 |
 | 2. Core Infrastructure | 3/3 | Complete   | 2026-03-30 |
 | 3. GSD Parser & Emitter | 4/4 | Complete | 2026-04-18 |
-| 4. SpecKit Parser & Emitter | 2/3 | In progress | - |
+| 4. SpecKit Parser & Emitter | 3/3 | Complete   | 2026-04-19 |
 | 5. Vault DAG Wiring | 0/TBD | Not started | - |
 | 6. Claude Code Skill | 0/TBD | Not started | - |
 | 7. Gate 3 Validation | 0/TBD | Not started | - |

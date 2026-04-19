@@ -48,9 +48,9 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Round-Trip Fidelity
 
 - [x] **TRIP-01**: GSD -> IR -> GSD round-trip is lossless (goal, acceptance_criteria, constraints identical)
-- [ ] **TRIP-02**: SpecKit -> IR -> SpecKit round-trip is lossless
+- [x] **TRIP-02**: SpecKit -> IR -> SpecKit round-trip is lossless
 - [x] **TRIP-03**: 5 real GSD specs pass Gate 2 round-trip diff checklist
-- [ ] **TRIP-04**: 5 real SpecKit specs pass Gate 2 round-trip diff checklist
+- [x] **TRIP-04**: 5 real SpecKit specs pass Gate 2 round-trip diff checklist
 - [x] **TRIP-05**: Every diff between IR v1 and IR v2 is explained by a parse_warning or emit_warning
 
 ### Vault Integration
@@ -150,9 +150,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | EMIT-05 | Phase 3 | Complete |
 | EMIT-06 | Phase 3 | Complete |
 | TRIP-01 | Phase 3 | Complete |
-| TRIP-02 | Phase 4 | Pending |
+| TRIP-02 | Phase 4 | Complete |
 | TRIP-03 | Phase 3 | Complete |
-| TRIP-04 | Phase 4 | Pending |
+| TRIP-04 | Phase 4 | Complete |
 | TRIP-05 | Phase 3 | Complete |
 | VALT-01 | Phase 5 | Pending |
 | VALT-02 | Phase 5 | Pending |
