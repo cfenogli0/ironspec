@@ -55,7 +55,7 @@ class TestVaultBoundaryEnforcement:
         target = real_vault / "specs" / "proj" / "node.md"
         assert_vault_access(target, symlink_vault)
 
-    def test_path_exactly_at_specs_raises(self, tmp_path: Path) -> None:
+    def test_path_exactly_at_specs_passes(self, tmp_path: Path) -> None:
         """Path equal to specs/ root (not inside a project subdir) should pass since it's still inside specs/."""
         vault_path = tmp_path / "vault"
         target = vault_path / "specs" / "some-file.md"
