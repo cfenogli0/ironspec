@@ -31,7 +31,7 @@ translation has known, documented loss. No silent drops, ever.
 - [ ] All losses produce explicit `parse_warnings` or `emit_warnings`
 - [ ] `extensions` field used only with written justification; fields appearing in >30% of specs promoted to core
 - [ ] GSD parser/emitter with zero silent loss on 5 real specs
-- [ ] SpecKit parser/emitter with zero silent loss on 5 real specs
+- [x] SpecKit parser/emitter with zero silent loss on 5 real specs -- Validated in Phase 4
 - [ ] Obsidian vault DAG wiring with raw import nodes, IR nodes, and constitution nodes
 - [ ] 25+ Dataview queries functional against populated vault
 - [ ] `spec-translate` Claude Code skill with vault boundary enforcement
@@ -149,4 +149,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-30 after Phase 2 completion*
+*Last updated: 2026-04-18 after Phase 4 completion*
