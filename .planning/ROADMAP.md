@@ -132,10 +132,10 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 05-01-PLAN.md -- Model extension (origin_id), provenance footer parser, GSD convention file parser, cross-tool provenance integration into both parsers
-- [ ] 05-02-PLAN.md -- Vault writer core: path routing, boundary enforcement, wikilinks, stubs, warning reports
-- [ ] 05-03-PLAN.md -- Static test vault fixtures, 25+ Dataview query tests, CLI vault write command
-- [ ] 05-04-PLAN.md -- ConstitutionNode emit support for GSD emitter (bidirectional convention mapping)
+- [x] 05-01-PLAN.md -- Model extension (origin_id), provenance footer parser, GSD convention file parser, cross-tool provenance integration into both parsers
+- [x] 05-02-PLAN.md -- Vault writer core: path routing, boundary enforcement, wikilinks, stubs, warning reports
+- [x] 05-03-PLAN.md -- Static test vault fixtures, 25+ Dataview query tests, CLI vault write command
+- [x] 05-04-PLAN.md -- ConstitutionNode emit support for GSD emitter (bidirectional convention mapping)
 
 ### Phase 6: Claude Code Skill
 **Goal**: spec-translate skill runs end-to-end from foreign spec to vault node without manual intervention
