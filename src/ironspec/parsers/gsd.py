@@ -162,8 +162,6 @@ def parse_gsd_project(
             roadmap_raw_import = raw_import
             roadmap_raw_import_id = raw_import.id
 
-            # Check for supersedes
-            prior = registry.get(rel_path)
             # Registry update
             registry.update(rel_path, raw_import.id, current_checksum)
 
