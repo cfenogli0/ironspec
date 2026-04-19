@@ -56,7 +56,7 @@ def _extract_constraints_section(body: str) -> list[str]:
     constraints: list[str] = []
 
     match = re.search(
-        r"##\s+Constraints\s*\n(.*?)(?=\n##\s|\Z)",
+        r"##\s+Constraints\s*\n(.*?)(?=\n##\s|\n---\s*\n|\Z)",
         body,
         re.DOTALL,
     )

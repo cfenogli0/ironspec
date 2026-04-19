@@ -22,6 +22,7 @@ from ironspec.parsers._registry import Registry, file_checksum
 from ironspec.parsers._specification import (
     extract_acceptance_criteria,
     extract_features,
+    extract_preamble,
     extract_scope,
 )
 from ironspec.parsers._tasks import correlate_tasks, parse_tasks
@@ -251,6 +252,12 @@ def parse_speckit_project(
             paragraphs = [p.strip() for p in feature_body.split("\n\n") if p.strip()]
             goal = paragraphs[0] if paragraphs else feature_title
 
+            # Extract context: preamble text before the first ### subsection.
+            # Storing only the pre-subsection preamble ensures that when the
+            # emitter conditionally emits ### Background, re-parsing produces
+            # the same context value (round-trip stable).
+            context = extract_preamble(feature_body)
+
             ac = extract_acceptance_criteria(feature_body)
             in_scope = extract_scope(feature_body, "In Scope")
             out_of_scope = extract_scope(feature_body, "Out of Scope")
@@ -279,7 +286,7 @@ def parse_speckit_project(
                 type="phase",
                 status="draft",  # Overridden after task correlation
                 goal=goal,
-                context=feature_body,
+                context=context,
                 source_tool="speckit",
                 source_file=str(spec_path.relative_to(root)),
                 imported_at=datetime.now(timezone.utc),
@@ -355,6 +362,18 @@ def parse_speckit_project(
         AcceptanceCriterion(description="All features complete", verifiable=True)
     ]
 
+    # Extract overview text: text between the h1 and the first ## Feature heading.
+    # The emitter writes the h1 from spec_node.title and reconstructs Feature
+    # sections from PhaseNodes, so context must only contain the intro paragraph(s)
+    # that appear before any ## heading. Including feature headings would cause
+    # double-feature-section output on re-emit (round-trip break).
+    _h1_stripped = re.sub(r"^#\s+[^\n]+\n*", "", spec_body, count=1)
+    _h2_match = re.search(r"^##\s+", _h1_stripped, re.MULTILINE)
+    if _h2_match:
+        _spec_overview = _h1_stripped[: _h2_match.start()].strip()
+    else:
+        _spec_overview = _h1_stripped.strip()
+
     spec_node = SpecNode(
         id=f"speckit-{project_slug}-spec",
         title=spec_title or root.name,
@@ -362,7 +381,7 @@ def parse_speckit_project(
         type="spec",
         status="in_progress",
         goal=(spec_title or root.name),
-        context=spec_body[:500] if spec_body else "",
+        context=_spec_overview[:500] if _spec_overview else "",
         source_tool="speckit",
         source_file=str(spec_path.relative_to(root)) if spec_path.is_file() else "",
         imported_at=datetime.now(timezone.utc),

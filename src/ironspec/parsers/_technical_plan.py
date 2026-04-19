@@ -25,9 +25,11 @@ def extract_constraints(path: Path) -> list[str]:
 
     constraints: list[str] = []
 
-    # Match ## Constraints or ### Constraints section
+    # Match ## Constraints or ### Constraints section.
+    # Stop at the next heading OR at a provenance footer (--- divider)
+    # to avoid treating footer lines as constraint items.
     match = re.search(
-        r"^#{2,3}\s+Constraints\s*\n(.*?)(?=\n#{2,3}\s|\Z)",
+        r"^#{2,3}\s+Constraints\s*\n(.*?)(?=\n#{2,3}\s|\n---\s*\n|\Z)",
         body,
         re.DOTALL | re.MULTILINE,
     )

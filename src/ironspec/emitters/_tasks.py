@@ -50,6 +50,22 @@ def emit_tasks(
     # Build a task lookup for fast retrieval
     tasks_by_id = {t.id: t for t in task_nodes}
 
+    # Emit orphan (unassigned) tasks FIRST so that position-based task IDs
+    # assigned by the parser during re-parse match the original IDs.
+    # (The original tasks.md has orphan tasks before any ## Feature heading,
+    # and the parser assigns IDs in sequential file order.)
+    orphan_nodes = [
+        nodes_by_id[tid] for tid in orphan_task_ids if tid in nodes_by_id
+    ]
+    if orphan_nodes:
+        lines.append("## Unassigned Tasks")
+        lines.append("")
+        for task in orphan_nodes:
+            done = getattr(task, "status", "draft") == "done"
+            check = "x" if done else " "
+            lines.append(f"- [{check}] {task.title}")
+        lines.append("")
+
     # Feature sections: group tasks by parent PhaseNode via children list
     for i, phase_node in enumerate(phase_nodes):
         data = _ext_data(phase_node)
@@ -81,19 +97,6 @@ def emit_tasks(
             else:
                 lines.append(f"- [{check}] {task.title}")
 
-        lines.append("")
-
-    # Unassigned / orphan tasks section
-    orphan_nodes = [
-        nodes_by_id[tid] for tid in orphan_task_ids if tid in nodes_by_id
-    ]
-    if orphan_nodes:
-        lines.append("## Unassigned Tasks")
-        lines.append("")
-        for task in orphan_nodes:
-            done = getattr(task, "status", "draft") == "done"
-            check = "x" if done else " "
-            lines.append(f"- [{check}] {task.title}")
         lines.append("")
 
     # Provenance footer -- anchor on spec_node if available, else first phase_node

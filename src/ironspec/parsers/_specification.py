@@ -24,6 +24,28 @@ _NUMBERED_FEATURE_RE = re.compile(
 )
 
 
+def extract_preamble(feature_body: str) -> str:
+    """Extract the preamble (background) text from a feature body.
+
+    Returns only the text before the first ### subsection. If the first
+    paragraph before any subsection is the only preamble content, returns
+    that paragraph (which matches the goal). This ensures that when the
+    preamble equals the goal, no ### Background section is emitted,
+    keeping the parse -> emit -> re-parse context field stable.
+
+    Args:
+        feature_body: Full body text of a feature section.
+
+    Returns:
+        Text before the first ### heading, stripped.
+    """
+    # Find the first ### subsection
+    h3_match = re.search(r"^###\s+", feature_body, re.MULTILINE)
+    if h3_match:
+        return feature_body[: h3_match.start()].strip()
+    return feature_body.strip()
+
+
 def extract_features(body: str) -> list[dict]:
     """Extract feature sections from specification.md body.
 
@@ -126,7 +148,7 @@ def extract_scope(feature_body: str, section: str) -> list[str]:
     items: list[str] = []
 
     pattern = re.compile(
-        rf"###\s+{re.escape(section)}\s*\n(.*?)(?=\n###\s|\n##\s|\Z)",
+        rf"###\s+{re.escape(section)}\s*\n(.*?)(?=\n###\s|\n##\s|\n---\s*\n|\Z)",
         re.DOTALL,
     )
     match = pattern.search(feature_body)
