@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: ready
-stopped_at: Phase 5 complete
-last_updated: "2026-04-19T08:00:00.000Z"
+stopped_at: Phase 6 context gathered
+last_updated: "2026-04-19T12:00:00.000Z"
 last_activity: 2026-04-19
 progress:
   total_phases: 7
@@ -21,7 +21,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-25)
 
 **Core value:** Same-tool round-trip fidelity with zero silent loss
-**Current focus:** Phase 04 — speckit-parser-emitter
+**Current focus:** Phase 06 — claude-code-skill
 
 ## Current Position
 
@@ -140,6 +140,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-19T03:44:13.626Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-vault-dag-wiring/05-CONTEXT.md
+Last session: 2026-04-19T12:00:00.000Z
+Stopped at: Phase 6 context gathered
+Resume file: .planning/phases/06-claude-code-skill/06-CONTEXT.md
