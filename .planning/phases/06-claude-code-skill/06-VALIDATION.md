@@ -38,11 +38,10 @@ created: 2026-04-19
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 06-01-01 | 01 | 1 | SKLL-03 | -- | ironspec translate --dry-run produces preview, no vault writes | integration | `python -m pytest tests/test_translate.py -k dry_run` | ❌ W0 | ⬜ pending |
-| 06-01-02 | 01 | 1 | SKLL-02 | -- | ironspec translate runs full pipeline end-to-end | integration | `python -m pytest tests/test_translate.py -k end_to_end` | ❌ W0 | ⬜ pending |
-| 06-02-01 | 02 | 2 | SKLL-04 | -- | Session report filed to vault after successful run | integration | `python -m pytest tests/test_translate.py -k session_report` | ❌ W0 | ⬜ pending |
-| 06-02-02 | 02 | 2 | SKLL-05 | -- | Crash report filed on failure, no partial state | integration | `python -m pytest tests/test_translate.py -k crash_report` | ❌ W0 | ⬜ pending |
-| 06-03-01 | 03 | 3 | SKLL-01 | -- | SKILL.md installable, skill runnable via /spec-translate | manual | N/A | N/A | ⬜ pending |
+| 06-01-01 | 01 | 1 | SKLL-02, SKLL-03, SKLL-04, SKLL-05 | -- | ironspec translate runs full pipeline; --dry-run produces preview without vault writes; session/crash reports filed | integration | `python -m pytest tests/test_translate_cli.py -x -v` | ❌ W0 | ⬜ pending |
+| 06-01-02 | 01 | 1 | SKLL-02, SKLL-03, SKLL-04, SKLL-05 | -- | All translate command tests pass | integration | `python -m pytest tests/test_translate_cli.py -x -v` | ❌ W0 | ⬜ pending |
+| 06-02-01 | 02 | 2 | SKLL-01 | -- | SKILL.md installable, skill runnable via /spec-translate | integration | `python -m pytest tests/test_skill.py -x -v` | ❌ W0 | ⬜ pending |
+| 06-02-02 | 02 | 2 | SKLL-01 | -- | Skill checkpoint: human verification in Claude Code | manual | N/A | N/A | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -50,7 +49,7 @@ created: 2026-04-19
 
 ## Wave 0 Requirements
 
-- [ ] `tests/test_translate.py` -- stubs for SKLL-02, SKLL-03, SKLL-04, SKLL-05
+- [ ] `tests/test_translate_cli.py` -- stubs for SKLL-02, SKLL-03, SKLL-04, SKLL-05
 - [ ] Test fixtures: sample GSD and SpecKit project directories for end-to-end translate
 
 *Existing pytest infrastructure covers framework requirements.*
