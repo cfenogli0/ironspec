@@ -425,22 +425,25 @@ These are not introduced by Phase 7. They must be resolved as part of the schema
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Stranger spec discovery**
+1. **Stranger spec discovery** (RESOLVED)
    - What we know: D-03 excludes spec-translation tools and similar CLI projects; D-04 requires real open-source SpecKit projects from other people.
    - What's unclear: How many real open-source SpecKit projects are publicly available? SpecKit is a niche tool.
    - Recommendation: Plan should include a "discover + collect" task with a fallback -- if fewer than 5 real SpecKit projects are findable, the plan task should allow selecting from GSD projects that have `.specify/` directories or asking user to provide URLs.
+   - Resolution: Plan 01 Task 2 includes fallback escalation to user if fewer than 5 SpecKit projects are findable.
 
-2. **Pre-existing round-trip test failures**
+2. **Pre-existing round-trip test failures** (RESOLVED)
    - What we know: 2 tests fail currently on ContextNode/ResearchNode content diffs. [VERIFIED]
    - What's unclear: Root cause -- is it truncation, whitespace, or a real semantic diff? Not investigated in this research pass.
    - Recommendation: Plan a task in the schema bump wave to diagnose and fix (or document as known limitation) before 1.0.0 is cut. Shipping 1.0.0 with failing Gate 2 tests is a problem.
+   - Resolution: Plan 03 Task 2 diagnoses and fixes or xfails these tests before 1.0.0 is cut.
 
-3. **pyproject.toml version alignment**
+3. **pyproject.toml version alignment** (RESOLVED)
    - What we know: pyproject.toml has `version = "0.2.0"`. Schema version and package version are separate.
    - What's unclear: Should the package version also become 1.0.0 when schema becomes 1.0.0? Or can they diverge?
    - Recommendation: [ASSUMED] Align them -- bump pyproject.toml to `1.0.0` when CURRENT_SCHEMA_VERSION becomes `1.0.0`. Documents the public API stability guarantee consistently. This is at Claude's discretion (D-13).
+   - Resolution: Plan 03 Task 1 bumps pyproject.toml to 1.0.0 under D-13 discretion, aligning package and schema versions.
 
 ---
 
@@ -477,7 +480,7 @@ These are not introduced by Phase 7. They must be resolved as part of the schema
 | GATE-01 | 10 stranger specs parsed with zero crashes | manual/smoke | batch script exit codes | No -- Wave 0 |
 | GATE-02 | Two consecutive clean batches, no new warning categories | manual/smoke | batch script + pattern detector | No -- Wave 0 |
 | GATE-03 | Loss surface documented and reviewed | manual-only | N/A -- human approval required | No |
-| GATE-04 | Schema 1.0.0 -- validator rejects 0.x.x | unit | `uv run python -m pytest tests/test_models.py -k schema_version -x` | ✅ (partial -- compat test exists, 1.0.0 rejection test needed) |
+| GATE-04 | Schema 1.0.0 -- validator rejects 0.x.x | unit | `uv run python -m pytest tests/test_models.py -k schema_version -x` | Yes (partial -- compat test exists, 1.0.0 rejection test needed) |
 
 ### Sampling Rate
 
