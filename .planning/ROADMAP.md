@@ -161,7 +161,12 @@ Plans:
   2. Two consecutive clean batches (20 total) produce no new warning categories
   3. Known loss surface documented and reviewed
   4. Schema version bumped to 1.0.0
-**Plans**: TBD
+**Plans:** 3 plans
+
+Plans:
+- [ ] 07-01-PLAN.md -- Batch execution script, stranger spec collection, and Batch 1 execution
+- [ ] 07-02-PLAN.md -- Batch 2 execution, loss surface documentation, and human review
+- [ ] 07-03-PLAN.md -- Schema 1.0.0 bump, CHANGELOG, fixture updates, and test suite cleanup
 
 ## Progress
 
@@ -176,4 +181,4 @@ Phases execute in numeric order. Phases 3 and 4 are independent and can be paral
 | 4. SpecKit Parser & Emitter | 3/3 | Complete   | 2026-04-19 |
 | 5. Vault DAG Wiring | 0/4 | Not started | - |
 | 6. Claude Code Skill | 0/2 | Not started | - |
-| 7. Gate 3 Validation | 0/TBD | Not started | - |
+| 7. Gate 3 Validation | 0/3 | Not started | - |
