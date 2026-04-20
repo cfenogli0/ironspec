@@ -45,11 +45,11 @@ human_verification:
 | `tests/test_schema_fields.py` | Schema field validation tests | VERIFIED | 27-field SCHEMA_FIELDS dict; exports test_required_fields, test_constitution_type, test_governed_by_edge, test_status_enum_values, test_source_tool_enum_values, test_schema_field_count; all 8 tests pass |
 | `tests/conftest.py` | Shared test fixtures | VERIFIED | Contains sample_spec_frontmatter, sample_constitution_frontmatter, sample_parsed_spec_frontmatter fixtures |
 | `pyproject.toml` | pytest configuration | VERIFIED | Contains `[tool.pytest.ini_options]` and `testpaths = ["tests"]` |
-| `test-specs/gsd/01-claude-os-inventory.md` | First manually translated GSD spec | VERIFIED | Has YAML frontmatter, all required fields, schema_version=0.1.0, type=spec, source_tool=gsd |
+| `test-specs/gsd/01-acme-platform-inventory.md` | First manually translated GSD spec | VERIFIED | Has YAML frontmatter, all required fields, schema_version=0.1.0, type=spec, source_tool=gsd |
 | `scripts/validate_coverage.py` | Standalone validation script | VERIFIED | 645 lines, shebang line present, contains SCHEMA_FIELDS dict, parse_ir_document, classify_fields, coverage_summary, detect_promotion_candidates, record_constitution_observations, batch_analyze, single_analyze, format_terminal_table, format_markdown_report, main with argparse |
 | `tests/test_validate_coverage.py` | Validation script tests | VERIFIED | 16 tests present, all importing from scripts.validate_coverage, all 16 passing |
-| `test-specs/gsd/04-claude-os-security.md` | GSD spec 4 | VERIFIED | Required frontmatter, governed_by absent (correct — GSD), translation notes present |
-| `test-specs/gsd/05-claude-os-tests.md` | GSD spec 5 | VERIFIED | Required frontmatter, translation notes present |
+| `test-specs/gsd/04-acme-platform-security.md` | GSD spec 4 | VERIFIED | Required frontmatter, governed_by absent (correct — GSD), translation notes present |
+| `test-specs/gsd/05-acme-platform-tests.md` | GSD spec 5 | VERIFIED | Required frontmatter, translation notes present |
 | `test-specs/speckit/02-speckit-feature-auth.md` | SpecKit auth spec with governed_by | VERIFIED | governed_by present in frontmatter, translation notes present |
 | `test-specs/speckit/03-speckit-feature-deploy.md` | SpecKit deploy spec with governed_by | VERIFIED | governed_by present in frontmatter, translation notes present |
 | `test-specs/speckit/04-speckit-feature-api.md` | SpecKit API spec with governed_by | VERIFIED | governed_by present in frontmatter, translation notes present |

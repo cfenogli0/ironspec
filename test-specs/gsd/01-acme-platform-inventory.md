@@ -1,12 +1,12 @@
 ---
-id: gsd-claude-os-inventory-001
-title: Claude OS Inventory
+id: gsd-acme-platform-inventory-001
+title: Acme Platform Inventory
 version: "1.0.0"
 schema_version: "0.1.0"
 type: spec
 goal: Every component of the system is classified and a rollback-safe baseline exists before any file is changed
 context: >-
-  Claude OS is a personal agent-driven operating system built on Claude Code.
+  Acme Platform is a personal agent-driven operating system built on Claude Code.
   Before any tech debt cleanup or hardening work can begin, a comprehensive
   inventory of all commands, agents, scripts, and config files must exist
   with cross-reference maps and classification decisions.
@@ -32,7 +32,7 @@ acceptance_criteria:
     verifiable: true
     verification_method: integration test
 in_scope:
-  - Every file under claude-os/ directory
+  - Every file under acme-platform/ directory
   - Cross-reference mapping between agents, commands, scripts, and config
   - Env var tracing from .env files to usage sites
   - Cron job reference capture
@@ -51,7 +51,7 @@ source_tool: gsd
 source_file: .planning/phases/01-inventory/01-01-PLAN.md
 imported_at: "2026-03-27T00:00:00Z"
 derived_from: null
-author: calibfenoglio
+author: the-calibrator
 extensions:
   tool: gsd
   data:
@@ -63,7 +63,7 @@ extensions:
 
 ## Summary
 
-Phase 1 of the Claude OS tech debt cleanup project. Audited the entire codebase
+Phase 1 of the Acme Platform tech debt cleanup project. Audited the entire codebase
 (~40 files across agents, commands, scripts, config, and supporting directories)
 to build a complete cross-reference map and classification inventory.
 

@@ -30,7 +30,7 @@ All node types (SpecNode, PhaseNode, PlanNode, TaskNode, ContextNode, ResearchNo
 - **D-10:** Round-trip test harness: reusable utility in the ironspec package (e.g., `ironspec.testing.round_trip`). Parser-agnostic -- takes (parse_fn, emit_fn, source_dir) and returns diff report. Phase 4 reuses it for SpecKit.
 - **D-11:** One raw import node per source file (ROADMAP.md, each PLAN.md, each CONTEXT.md, etc.). Each has its own SHA-256 checksum. Drift detection is per-file.
 - **D-12:** Raw import nodes store full verbatim content in the body. Complete provenance -- original is reconstructable from the raw import alone.
-- **D-13:** 5 real GSD specs from a mix of sources: this project's `.planning/`, claude-os `.planning/`, and open-source GSD repos. Goal is structural variety (different phase counts, completion states, auxiliary file presence).
+- **D-13:** 5 real GSD specs from a mix of sources: this project's `.planning/`, acme-platform `.planning/`, and open-source GSD repos. Goal is structural variety (different phase counts, completion states, auxiliary file presence).
 - **D-14:** Provenance footer only (EMIT-04 attribution). Footer includes source_tool, IR node ID, schema_version. Satisfies EMIT-06 at best-effort level. Machine-readable cross-tool lineage deferred to vault layer (Phase 5).
 - **D-15:** Two-level API: `parse_gsd_project(root: Path) -> list[AnyIRNode]` for full project parse, and `parse_gsd_phase(phase_dir: Path) -> list[AnyIRNode]` for single-phase incremental parse. Phase 4 mirrors this pattern. Phase 6 (skill) calls the project-level entry point.
 - **D-16:** Supersedes triggers on checksum diff only. Compare source file checksum against existing raw import. If different -> new raw import + new IR nodes with supersedes links. If same -> skip (idempotent re-parse).
@@ -73,7 +73,7 @@ All node types (SpecNode, PhaseNode, PlanNode, TaskNode, ContextNode, ResearchNo
 | EMIT-05 | Emitters are read-only against IR documents (never modify source IR) | Emitter receives `list[AnyIRNode]` and `output_path`, writes to filesystem, returns `EmitResult`. No mutation of input nodes. |
 | EMIT-06 | Cross-tool provenance marker written to emitted output (best-effort, for re-import lineage) | Satisfied via provenance footer (D-14). Footer includes enough info for re-import to trace lineage. Machine-readable markers deferred to vault layer. |
 | TRIP-01 | GSD -> IR -> GSD round-trip is lossless (goal, acceptance_criteria, constraints identical) | D-07 expands scope beyond these three fields to ALL parsed fields. Round-trip test harness (D-10) verifies field-by-field. |
-| TRIP-03 | 5 real GSD specs pass Gate 2 round-trip diff checklist | D-13: mix from this project, claude-os, and open-source repos. Test harness produces structured diff report. |
+| TRIP-03 | 5 real GSD specs pass Gate 2 round-trip diff checklist | D-13: mix from this project, acme-platform, and open-source repos. Test harness produces structured diff report. |
 | TRIP-05 | Every diff between IR v1 and IR v2 is explained by a parse_warning or emit_warning | D-09: structured field diff with mandatory explanation. Unexplained diffs are test failures. |
 </phase_requirements>
 
@@ -685,7 +685,7 @@ Per D-13, need 5 real GSD specs with structural variety. Verified available sour
 | 1 | IronSpec (this project) | `.planning/` | 7 phases (2 complete with full artifacts) | Rich: CONTEXT, RESEARCH, VALIDATION, VERIFICATION, DISCUSSION-LOG, SUMMARY |
 | 2 | CDK Platform Refactor (CORE-9970) | `~/dev/cfenogli0/vaults/work/repos/cdk-self-hosted-python/CORE-9970-reliability-and-delete-audit/.planning/` | 7+ phases including decimal (03.1, 03.2, 03.3) | Decimal phases, many plans per phase (up to 7), work project |
 | 3 | CDK Auto-Join Config (CORE-9920) | `~/dev/cfenogli0/vaults/work/repos/cdk-self-hosted-python/CORE-9920-auto-join-config-refac/milestone-v1.0/` | Same structure as CORE-9970 (appears to be related milestone) | Milestone subdirectory structure |
-| 4 | Claude-OS | `~/dev/cfenogli0/claude-os/.planning/` | Has MILESTONES.md but no phases/ dir (different GSD version) | Edge case: milestone-based structure without phases |
+| 4 | Acme-Platform | `~/dev/cfenogli0/acme-platform/.planning/` | Has MILESTONES.md but no phases/ dir (different GSD version) | Edge case: milestone-based structure without phases |
 | 5 | (Need 5th source) | TBD -- may need to use a synthetic GSD spec or find an open-source repo | -- | Needed for variety |
 
 **Structural variety covered:**
@@ -695,7 +695,7 @@ Per D-13, need 5 real GSD specs with structural variety. Verified available sour
 - Varying auxiliary file presence (some phases have all artifacts, some have minimal)
 - Milestone subdirectory structure (CORE-9920)
 
-**Note on claude-os:** The claude-os `.planning/` has MILESTONES.md instead of ROADMAP.md and no `phases/` directory. This is a different GSD version or convention. The auto-detection (D-21) would return low confidence for this structure. It makes a good edge case test for the detector but is NOT a valid Gate 2 round-trip spec.
+**Note on acme-platform:** The acme-platform `.planning/` has MILESTONES.md instead of ROADMAP.md and no `phases/` directory. This is a different GSD version or convention. The auto-detection (D-21) would return low confidence for this structure. It makes a good edge case test for the detector but is NOT a valid Gate 2 round-trip spec.
 
 **Recommendation for 5th spec:** Create a minimal synthetic GSD spec with the standard structure (ROADMAP.md + phases/ + at least one PLAN.md). This tests the parser's handling of a stripped-down project. Alternatively, search for open-source GSD repos on GitHub.
 

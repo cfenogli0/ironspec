@@ -32,7 +32,7 @@ Build the GSD parser and emitter for the `ironspec` package. The parser walks a 
 - **D-12:** Raw import nodes store full verbatim content in the body. Complete provenance — original is reconstructable from the raw import alone.
 
 ### Gate 2 test specs
-- **D-13:** 5 real GSD specs from a mix of sources: this project's `.planning/`, claude-os `.planning/`, and open-source GSD repos. Goal is structural variety (different phase counts, completion states, auxiliary file presence).
+- **D-13:** 5 real GSD specs from a mix of sources: this project's `.planning/`, acme-platform `.planning/`, and open-source GSD repos. Goal is structural variety (different phase counts, completion states, auxiliary file presence).
 
 ### Cross-tool provenance (EMIT-06)
 - **D-14:** Provenance footer only (EMIT-04 attribution). Footer includes source_tool, IR node ID, schema_version. Satisfies EMIT-06 at best-effort level. Machine-readable cross-tool lineage deferred to vault layer (Phase 5).

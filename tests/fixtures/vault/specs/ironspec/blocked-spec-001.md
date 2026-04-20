@@ -6,7 +6,7 @@ status: blocked
 blocked_by: test-spec-001
 source_tool: native
 schema_version: "0.1.0"
-author: calib
+author: the-calibrator
 acceptance_criteria:
   - description: Unblocks when test-spec-001 is done
     verifiable: true

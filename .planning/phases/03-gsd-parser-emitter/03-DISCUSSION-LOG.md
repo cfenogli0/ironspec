@@ -159,7 +159,7 @@ Full verbatim content (recommended by Claude — storage cost negligible for mar
 
 ## Gate 2 Test Specs
 
-**User's choice:** Mix of this project's .planning/ + claude-os .planning/ + open-source GSD repos
+**User's choice:** Mix of this project's .planning/ + acme-platform .planning/ + open-source GSD repos
 
 ---
 

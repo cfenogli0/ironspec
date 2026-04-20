@@ -26,8 +26,8 @@ Options:
 ## Environment
 
 ```bash
-source ~/.claude-os
-source "$CLAUDE_OS_DIR/config/secrets/claude-os.env"
+source ~/.acme-platform
+source "$ACME_PLATFORM_DIR/config/secrets/acme-platform.env"
 assert_vault_access "$VAULT_PATH"
 ```
 
@@ -46,7 +46,7 @@ Detect source tool format automatically if `--from auto`:
 Run the appropriate parser:
 
 ```bash
-cd "$CLAUDE_OS_DIR"
+cd "$ACME_PLATFORM_DIR"
 python -m ironspec.parsers.gsd "$SOURCE_PATH" \
   --vault-path "$VAULT_PATH" \
   --granularity "$GRANULARITY" \
@@ -208,11 +208,11 @@ Escalate to sonnet only when haiku confidence < 0.7 on a required field.
 
 ---
 
-## Purple Phoenix Integration
+## Project Firebird Integration
 
-This skill follows standard Purple Phoenix conventions:
+This skill follows standard Project Firebird conventions:
 
-1. Sources `~/.claude-os` and `config/secrets/claude-os.env`
+1. Sources `~/.acme-platform` and `config/secrets/acme-platform.env`
 2. Calls `assert_vault_access "$VAULT_PATH"` before any file operation
 3. Writes output to vault — no stdout dumps as primary output
 4. Session report filed to vault under `specs/session-reports/`

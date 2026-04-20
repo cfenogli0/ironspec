@@ -172,11 +172,11 @@ observations = [
 
 # Non-constitution specs (for completeness)
 non_constitution_specs = [
-    {"spec_id": "gsd-claude-os-inventory-001", "source_tool": "gsd", "has_constitution": False},
-    {"spec_id": "gsd-claude-os-config-001", "source_tool": "gsd", "has_constitution": False},
+    {"spec_id": "gsd-acme-platform-inventory-001", "source_tool": "gsd", "has_constitution": False},
+    {"spec_id": "gsd-acme-platform-config-001", "source_tool": "gsd", "has_constitution": False},
     {"spec_id": "gsd-ironspec-schema-001", "source_tool": "gsd", "has_constitution": False},
-    {"spec_id": "gsd-claude-os-security-001", "source_tool": "gsd", "has_constitution": False},
-    {"spec_id": "gsd-claude-os-tests-001", "source_tool": "gsd", "has_constitution": False},
+    {"spec_id": "gsd-acme-platform-security-001", "source_tool": "gsd", "has_constitution": False},
+    {"spec_id": "gsd-acme-platform-tests-001", "source_tool": "gsd", "has_constitution": False},
     {"spec_id": "synth-minimal-001", "source_tool": "native", "has_constitution": False},
     {"spec_id": "synth-missing-sections-001", "source_tool": "native", "has_constitution": False},
     {"spec_id": "synth-extension-heavy-001", "source_tool": "unknown", "has_constitution": False},

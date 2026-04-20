@@ -25,7 +25,7 @@ Claude Code skills are plain markdown files with YAML frontmatter. They live at 
 - **D-04:** Both vault + terminal. Session report filed to vault as markdown AND a concise terminal summary (nodes created, warning count, next steps).
 - **D-05:** Write-last pattern. Parse and validate entirely in memory. Only write after full pipeline succeeds. No rollback needed. Crash report filed to vault on failure.
 - **D-06:** `--dry-run` runs parse + validate and shows: detected source tool, nodes that would be created, vault paths, warning summary. No actual vault writes.
-- **D-07:** Fully standalone. No Purple Phoenix dependency. Vault is just a directory of markdown files.
+- **D-07:** Fully standalone. No Project Firebird dependency. Vault is just a directory of markdown files.
 - **D-08:** `--vault-path` flag with `IRONSPEC_VAULT_PATH` env var fallback. No config file.
 - **D-09:** No machine identity in session reports. Identify by timestamp, source path, and source tool only.
 
@@ -435,11 +435,11 @@ allowed-tools: Bash(ironspec *)
 | Old Approach | Current Approach | When Changed | Impact |
 |--------------|------------------|--------------|--------|
 | `.claude/commands/*.md` flat files | `.claude/skills/<name>/SKILL.md` directories | Claude Code ~2025 | Skills support supporting files and more frontmatter options; commands still work but skills are preferred |
-| Purple Phoenix env sourcing (`~/.claude-os`) | Standalone env var (`IRONSPEC_VAULT_PATH`) | Phase 6 design (D-07) | No dependency on external environment; works in any shell |
+| Project Firebird env sourcing (`~/.acme-platform`) | Standalone env var (`IRONSPEC_VAULT_PATH`) | Phase 6 design (D-07) | No dependency on external environment; works in any shell |
 | `agent: sonnet` model routing in skill | `disable-model-invocation: true` + Bash dispatch | Phase 6 design (D-01/D-02) | Skill is a pure dispatcher; LLM only invoked on error-severity escalation |
 
 **Deprecated/outdated:**
-- Purple Phoenix integration section of `skills/spec-translate.md`: The entire "Purple Phoenix Integration" section and `~/.claude-os` sourcing are obsolete per D-07. The pipeline logic and error handling patterns remain valid.
+- Project Firebird integration section of `skills/spec-translate.md`: The entire "Project Firebird Integration" section and `~/.acme-platform` sourcing are obsolete per D-07. The pipeline logic and error handling patterns remain valid.
 - Model routing by field complexity (haiku < 0.7 confidence escalates to sonnet): Replaced by D-02 (error-severity only triggers LLM). No model routing in the CLI.
 
 ## Assumptions Log

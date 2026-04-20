@@ -26,7 +26,7 @@
 - **D-06:** Full preview output. `--dry-run` runs parse + validate and shows: detected source tool, nodes that would be created (id, title, type, status), vault paths they would be filed to, and warning summary. Everything except actual vault writes. Same `ironspec translate --dry-run` flag works both in skill and standalone CLI.
 
 ### Environment & vault path
-- **D-07:** Fully standalone. No Purple Phoenix dependency, no `~/.claude-os`, no MACHINE_ID. The vault is just a directory of markdown files. No special environment required.
+- **D-07:** Fully standalone. No Project Firebird dependency, no `~/.acme-platform`, no MACHINE_ID. The vault is just a directory of markdown files. No special environment required.
 - **D-08:** `--vault-path` flag with env fallback. `ironspec translate <source> --vault-path <dir>` is the explicit form. Falls back to `IRONSPEC_VAULT_PATH` env var if flag not provided. No config file management.
 - **D-09:** No machine identity in session reports. Reports identify by timestamp, source path, and source tool only.
 
@@ -45,7 +45,7 @@
 **Downstream agents MUST read these before planning or implementing.**
 
 ### Skill Definition (existing design doc)
-- `skills/spec-translate.md` -- Original skill design. Workflow steps 1-7 define the pipeline. NOTE: Purple Phoenix references are obsolete per D-07; LLM model routing is narrowed to error-severity escalation per D-02.
+- `skills/spec-translate.md` -- Original skill design. Workflow steps 1-7 define the pipeline. NOTE: Project Firebird references are obsolete per D-07; LLM model routing is narrowed to error-severity escalation per D-02.
 
 ### Requirements
 - `.planning/REQUIREMENTS.md` -- SKLL-01 through SKLL-05 (skill-specific requirements)
@@ -104,7 +104,7 @@
 ## Specific Ideas
 
 - The vault is just a directory of markdown files. No Obsidian-specific tooling required at runtime. The skill should work with any directory as the vault path.
-- The existing `skills/spec-translate.md` design doc is a useful reference for workflow steps but its environment assumptions (Purple Phoenix, ~/.claude-os, MACHINE_ID) are obsolete. The pipeline logic and error handling patterns remain valid.
+- The existing `skills/spec-translate.md` design doc is a useful reference for workflow steps but its environment assumptions (Project Firebird, ~/.acme-platform, MACHINE_ID) are obsolete. The pipeline logic and error handling patterns remain valid.
 - The `ironspec translate` command should be genuinely useful standalone (outside Claude Code), not just a wrapper for the skill to call. It's the primary user-facing command for the whole project.
 
 </specifics>

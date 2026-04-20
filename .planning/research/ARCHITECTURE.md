@@ -9,7 +9,7 @@ IronSpec has four distinct layers with clear boundaries:
 │                  Skill Layer                     │
 │  Claude Code skill (spec-translate)              │
 │  LLM-assisted ambiguous field resolution         │
-│  Purple Phoenix integration                      │
+│  Project Firebird integration                     │
 ├─────────────────────────────────────────────────┤
 │                  CLI Layer                        │
 │  click commands: validate, translate, emit        │

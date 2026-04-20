@@ -109,7 +109,7 @@ No gaps. All 9 observable truths are verified. All 5 requirement IDs (SKLL-01 th
 
 **Pre-existing test failures (out of scope):** `test_real_project_passed` and `test_gate2_spec1_this_project` fail with 3 unexplained round-trip diffs in content fields for phase 4/5 context and research nodes. These were failing before phase 06 began (documented in 06-01-SUMMARY.md deviations section). Not introduced by this phase.
 
-**Environment note:** `pip install -e .` from the worktree during development left the system `.pth` pointing to a now-deleted worktree. Running `pip install -e . --break-system-packages` from `/Users/cfenogli0/dev/ironspec/ironspec` will restore normal `pytest` invocation without needing `PYTHONPATH`.
+**Environment note:** `pip install -e .` from the worktree during development left the system `.pth` pointing to a now-deleted worktree. Running `pip install -e . --break-system-packages` from `~/dev/ironspec/ironspec` will restore normal `pytest` invocation without needing `PYTHONPATH`.
 
 ---
 

@@ -114,8 +114,8 @@ ironspec/
 │   └── validate_coverage.py    # Standalone validation script
 ├── test-specs/
 │   ├── gsd/                    # Manually translated GSD specs
-│   │   ├── 01-claude-os-inventory.md
-│   │   ├── 02-claude-os-config.md
+│   │   ├── 01-acme-platform-inventory.md
+│   │   ├── 02-acme-platform-config.md
 │   │   ├── 03-ironspec-schema.md
 │   │   └── ...
 │   ├── speckit/                # Manually translated SpecKit specs
@@ -329,7 +329,7 @@ CONSTITUTION_OBSERVATION = {
 ### Pitfall 4: Familiarity Bias in Spec Selection
 **What goes wrong:** Only testing specs you wrote. Schema fits your style but breaks on others' formatting.
 **Why it happens:** Convenience -- your own specs are easy to access.
-**How to avoid:** D-10 requires 7 real specs from personal repos AND open source. Use the IronSpec project's own GSD specs plus the claude-os GSD specs. Source SpecKit specs from `github/spec-kit` examples or create from real project descriptions.
+**How to avoid:** D-10 requires 7 real specs from personal repos AND open source. Use the IronSpec project's own GSD specs plus the acme-platform GSD specs. Source SpecKit specs from `github/spec-kit` examples or create from real project descriptions.
 **Warning signs:** All 10 specs look structurally identical. No surprising field categories appear at all (suspiciously clean).
 
 ### Pitfall 5: Validation Script Scope Creep
@@ -422,7 +422,7 @@ def print_single_summary(result: dict) -> None:
 
 TRANSLATION_LOG = {
     "spec_01": {
-        "id": "gsd-claude-os-inventory",
+        "id": "gsd-acme-platform-inventory",
         "source_tool": "gsd",
         "new_fields_discovered": ["type"],  # First time seeing this
         "fields_promoted": [],
@@ -448,9 +448,9 @@ TRANSLATION_LOG = {
 ### Real Specs (7 total, ~5 GSD / ~5 SpecKit split across all 10)
 
 **GSD specs available locally:**
-1. `claude-os` Phase 1 (Inventory) -- completed, has PLAN.md files. Path: `/Users/calibfenoglio/dev/cfenogli0/.planning/phases/01-inventory/`
-2. `claude-os` Phase 2 (Config and Logging) -- in progress, has PLAN.md files. Path: `/Users/calibfenoglio/dev/cfenogli0/.planning/phases/02-config-and-logging-foundation/`
-3. `ironspec` Phase 1 (this project) -- meta, but valid GSD structure. Path: `/Users/calibfenoglio/dev/cfenogli0/ironspec/.planning/`
+1. `acme-platform` Phase 1 (Inventory) -- completed, has PLAN.md files. Path: `~/dev/cfenogli0/.planning/phases/01-inventory/`
+2. `acme-platform` Phase 2 (Config and Logging) -- in progress, has PLAN.md files. Path: `~/dev/cfenogli0/.planning/phases/02-config-and-logging-foundation/`
+3. `ironspec` Phase 1 (this project) -- meta, but valid GSD structure. Path: `~/dev/cfenogli0/ironspec/.planning/`
 4. Open source GSD projects from `gsd-build/get-shit-done` repo examples or community projects
 
 **SpecKit specs -- need to be sourced:**

@@ -131,16 +131,16 @@ Obsidian templates and Dataview queries operational.
 
 ## Objective
 
-`spec-translate` Claude Code skill integrated with Purple Phoenix.
+`spec-translate` Claude Code skill integrated with Project Firebird.
 End-to-end test from foreign spec file to vault node.
 
 ## Must be TRUE when complete
 
-- [ ] Skill installed at `$CLAUDE_OS_DIR/agents/spec-translate.md`
+- [ ] Skill installed at `$ACME_PLATFORM_DIR/agents/spec-translate.md`
 - [ ] `/spec-translate <path>` runs end-to-end without manual intervention
 - [ ] Session report filed to vault on every run
 - [ ] Haiku handles detection and clean specs; Sonnet only called for ambiguous fields
-- [ ] Purple Phoenix vault boundary enforced
+- [ ] Project Firebird vault boundary enforced
 - [ ] MACHINE_ID logged in session report
 - [ ] `--dry-run` mode works (parse + validate, no vault writes)
 - [ ] Error handling: crash report filed to vault, no partial state left

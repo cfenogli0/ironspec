@@ -1,12 +1,12 @@
 ---
-id: gsd-claude-os-security-001
-title: Claude OS Security Bugs and Hardening
+id: gsd-acme-platform-security-001
+title: Acme Platform Security Bugs and Hardening
 version: "1.0.0"
 schema_version: "0.1.0"
 type: spec
 goal: All known security gaps are closed, all known bugs are fixed, and the integration scripts and bootstrap are reliable on a new machine
 context: >-
-  Claude OS cron-driven sync scripts (gcal_sync.py, oura_sync.py) had bare
+  Acme Platform cron-driven sync scripts (gcal_sync.py, oura_sync.py) had bare
   except clauses hiding real errors, token files written without restrictive
   permissions, a unit-conversion bug in token expiry computation, and a
   hardcoded timezone. Bootstrap lacked pre-flight validation for missing vault
@@ -64,15 +64,15 @@ constraints:
   - Pre-commit hook must not block non-data commits
   - Bootstrap must complete under 30 minutes including all prerequisites
 depends_on:
-  - gsd-claude-os-config-001
+  - gsd-acme-platform-config-001
 related:
-  - gsd-claude-os-inventory-001
+  - gsd-acme-platform-inventory-001
 status: draft
 source_tool: gsd
 source_file: .planning/phases/03-security-bugs-and-hardening/03-01-PLAN.md
 imported_at: "2026-03-27T00:00:00Z"
 derived_from: null
-author: calibfenoglio
+author: the-calibrator
 extensions:
   tool: gsd
   data:
@@ -97,7 +97,7 @@ extensions:
 
 ## Summary
 
-Phase 3 of the Claude OS tech debt cleanup project. This is the largest phase
+Phase 3 of the Acme Platform tech debt cleanup project. This is the largest phase
 with 4 plans covering security hardening, bug fixes, AppleScript refactoring,
 and bootstrap reliability. All fixes depend on the config and logging foundation
 established in Phase 2.

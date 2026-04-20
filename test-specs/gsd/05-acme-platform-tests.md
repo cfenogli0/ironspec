@@ -1,6 +1,6 @@
 ---
-id: gsd-claude-os-tests-001
-title: Claude OS Tests and Documentation
+id: gsd-acme-platform-tests-001
+title: Acme Platform Tests and Documentation
 version: "1.0.0"
 schema_version: "0.1.0"
 type: spec
@@ -26,7 +26,7 @@ acceptance_criteria:
     verifiable: true
     verification_method: integration test
   - description: >-
-      The README at claude-os/ root lists every command with what it does what
+      The README at acme-platform/ root lists every command with what it does what
       it reads and writes and which agent it invokes with no command undocumented
     verifiable: true
     verification_method: manual QA
@@ -62,16 +62,16 @@ constraints:
   - Test fixtures use sanitized real API responses, never production secrets
   - Documentation must be accurate against current codebase state
 depends_on:
-  - gsd-claude-os-security-001
+  - gsd-acme-platform-security-001
 related:
-  - gsd-claude-os-inventory-001
-  - gsd-claude-os-config-001
+  - gsd-acme-platform-inventory-001
+  - gsd-acme-platform-config-001
 status: draft
 source_tool: gsd
 source_file: .planning/phases/04-tests-and-documentation/04-01-PLAN.md
 imported_at: "2026-03-27T00:00:00Z"
 derived_from: null
-author: calibfenoglio
+author: the-calibrator
 extensions:
   tool: gsd
   data:
@@ -92,7 +92,7 @@ extensions:
 
 ## Summary
 
-Phase 4 (final phase) of the Claude OS tech debt cleanup project. Tests are
+Phase 4 (final phase) of the Acme Platform tech debt cleanup project. Tests are
 written after all code changes are complete (Phases 1-3), ensuring test targets
 are stable. Documentation captures the final state of the system for future
 maintainers.

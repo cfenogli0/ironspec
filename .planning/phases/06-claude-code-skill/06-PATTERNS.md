@@ -189,7 +189,7 @@ cli.add_command(translate)
 
 ### `.claude/skills/spec-translate/SKILL.md` (skill, shell dispatcher)
 
-**Analog:** `skills/spec-translate.md` (legacy -- structure reference only; Purple Phoenix section and model routing are obsolete per D-07/D-02)
+**Analog:** `skills/spec-translate.md` (legacy -- structure reference only; Project Firebird section and model routing are obsolete per D-07/D-02)
 
 The legacy file's frontmatter uses `agent: sonnet` and `tools: [Read, Write, Bash, MCP]`. Per D-01/D-02 the new skill uses `disable-model-invocation: true` and `allowed-tools: Bash(ironspec *)`.
 

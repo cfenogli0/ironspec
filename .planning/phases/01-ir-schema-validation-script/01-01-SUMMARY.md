@@ -24,8 +24,8 @@ key-files:
     - pyproject.toml
     - tests/conftest.py
     - tests/test_schema_fields.py
-    - test-specs/gsd/01-claude-os-inventory.md
-    - test-specs/gsd/02-claude-os-config.md
+    - test-specs/gsd/01-acme-platform-inventory.md
+    - test-specs/gsd/02-acme-platform-config.md
     - test-specs/gsd/03-ironspec-schema.md
     - test-specs/speckit/01-spec-template.md
     - test-specs/synthetic/minimal-viable.md
@@ -65,7 +65,7 @@ completed: 2026-03-27
 - IR schema updated with `type: enum [spec|constitution]` in IDENTITY section and `governed_by` relationship edge with `governed-by` DAG edge type
 - SCHEMA_FIELDS dict defines all 27 IR fields with types, required status, and enum values -- serves as programmatic schema definition for Plan 02 validation script
 - 8 schema contract tests validate field types, required/optional/conditional status, enum values, and field count guard (20-35 range)
-- 5 manually translated IR test specs provide real test data: 3 GSD (claude-os inventory, claude-os config, ironspec schema), 1 SpecKit (spec-template with constitution governance), 1 synthetic (minimal viable)
+- 5 manually translated IR test specs provide real test data: 3 GSD (acme-platform inventory, acme-platform config, ironspec schema), 1 SpecKit (spec-template with constitution governance), 1 synthetic (minimal viable)
 - Translation Notes in every spec document field mapping quality, extensions justification, and constitution mapping observations
 
 ## Task Commits
@@ -80,8 +80,8 @@ Each task was committed atomically:
 - `tests/conftest.py` - Shared fixtures: sample_spec_frontmatter, sample_constitution_frontmatter, sample_parsed_spec_frontmatter
 - `tests/test_schema_fields.py` - SCHEMA_FIELDS dict (27 fields) + 8 contract tests
 - `docs/ir-schema.md` - Added type field, governed_by relationship, governed-by edge type, field status rows
-- `test-specs/gsd/01-claude-os-inventory.md` - Claude OS Phase 1 inventory (source_tool=gsd, status=done)
-- `test-specs/gsd/02-claude-os-config.md` - Claude OS Phase 2 config (source_tool=gsd, status=in_progress)
+- `test-specs/gsd/01-acme-platform-inventory.md` - Acme Platform Phase 1 inventory (source_tool=gsd, status=done)
+- `test-specs/gsd/02-acme-platform-config.md` - Acme Platform Phase 2 config (source_tool=gsd, status=in_progress)
 - `test-specs/gsd/03-ironspec-schema.md` - IronSpec Phase 1 schema (source_tool=gsd, meta-translation)
 - `test-specs/speckit/01-spec-template.md` - SpecKit template feature (source_tool=speckit, governed_by constitution)
 - `test-specs/synthetic/minimal-viable.md` - Only required fields (source_tool=native)

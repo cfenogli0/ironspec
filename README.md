@@ -64,7 +64,7 @@ ironspec/
 ├── queries/
 │   └── dataview-queries.md  25+ Dataview queries
 ├── skills/
-│   └── spec-translate.md  Claude Code skill (Purple Phoenix)
+│   └── spec-translate.md  Claude Code skill (Project Firebird)
 └── src/
     └── ironspec/       Python package
 ```
@@ -104,8 +104,8 @@ emit_warnings: []
 
 1. Copy `obsidian/templates/` to `$VAULT_PATH/templates/ironspec/`
 2. Copy `queries/dataview-queries.md` to `$VAULT_PATH/ironspec/queries.md`
-3. Set `VAULT_PATH` in `config/secrets/claude-os.env`
-4. Install `skills/spec-translate.md` to `$CLAUDE_OS_DIR/agents/`
+3. Set `VAULT_PATH` in `config/secrets/acme-platform.env`
+4. Install `skills/spec-translate.md` to `$ACME_PLATFORM_DIR/agents/`
 5. Run: `/spec-translate <path-to-spec>`
 
 ---

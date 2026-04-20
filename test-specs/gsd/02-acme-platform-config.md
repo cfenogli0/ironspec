@@ -1,12 +1,12 @@
 ---
-id: gsd-claude-os-config-001
-title: Claude OS Config and Logging Foundation
+id: gsd-acme-platform-config-001
+title: Acme Platform Config and Logging Foundation
 version: "1.0.0"
 schema_version: "0.1.0"
 type: spec
 goal: Every script reads config from a single source with a documented precedence order and writes structured logs to rotating files
 context: >-
-  The Claude OS system had config scattered across multiple .env files with no
+  The Acme Platform system had config scattered across multiple .env files with no
   documented precedence. Scripts used os.environ.get with hardcoded defaults that
   could silently use wrong values. This phase establishes TOML-based config with
   env var > TOML > default precedence and JSONL structured logging.
@@ -17,7 +17,7 @@ acceptance_criteria:
     verifiable: true
     verification_method: integration test
   - description: >-
-      A TOML config file at config/claude-os.toml is the single base config with
+      A TOML config file at config/acme-platform.toml is the single base config with
       no scattered env conditionals remaining for values it covers
     verifiable: true
     verification_method: code review
@@ -37,7 +37,7 @@ acceptance_criteria:
     verification_method: manual QA
 in_scope:
   - TOML config module (scripts/lib/config.py)
-  - Config schema template (claude-os.toml.example)
+  - Config schema template (acme-platform.toml.example)
   - Secrets file (secrets.toml with 0o600 permissions)
   - JSONL logger module (scripts/lib/logger.py)
   - Migration of all 7 operational scripts to use new config and logging
@@ -51,7 +51,7 @@ constraints:
   - Shell scripts access config via CLI interface (python3 config.py --get section.key)
   - Secrets file permissions must be 0o600
 depends_on:
-  - gsd-claude-os-inventory-001
+  - gsd-acme-platform-inventory-001
 related: []
 status: in_progress
 blocked_by: null
@@ -59,7 +59,7 @@ source_tool: gsd
 source_file: .planning/phases/02-config-and-logging-foundation/02-01-PLAN.md
 imported_at: "2026-03-27T00:00:00Z"
 derived_from: null
-author: calibfenoglio
+author: the-calibrator
 extensions:
   tool: gsd
   data:
@@ -79,7 +79,7 @@ extensions:
 
 ## Summary
 
-Phase 2 of the Claude OS tech debt cleanup project. Establishes the config and
+Phase 2 of the Acme Platform tech debt cleanup project. Establishes the config and
 logging foundation that all subsequent phases depend on. Replaces scattered .env
 files with a single TOML config source and adds structured JSONL logging.
 

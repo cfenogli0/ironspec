@@ -25,8 +25,8 @@ tech-stack:
 
 key-files:
   created:
-    - test-specs/gsd/04-claude-os-security.md
-    - test-specs/gsd/05-claude-os-tests.md
+    - test-specs/gsd/04-acme-platform-security.md
+    - test-specs/gsd/05-acme-platform-tests.md
     - test-specs/speckit/02-speckit-feature-auth.md
     - test-specs/speckit/03-speckit-feature-deploy.md
     - test-specs/speckit/04-speckit-feature-api.md
@@ -84,8 +84,8 @@ Each task was committed atomically:
 3. **Task 3: Human review of Gate 1 results** - pending (checkpoint:human-verify)
 
 ## Files Created/Modified
-- `test-specs/gsd/04-claude-os-security.md` - Claude OS Phase 3 security/hardening (source_tool=gsd, 6 AC, 13 requirements)
-- `test-specs/gsd/05-claude-os-tests.md` - Claude OS Phase 4 tests/docs (source_tool=gsd, 5 AC, 6 requirements)
+- `test-specs/gsd/04-acme-platform-security.md` - Acme Platform Phase 3 security/hardening (source_tool=gsd, 6 AC, 13 requirements)
+- `test-specs/gsd/05-acme-platform-tests.md` - Acme Platform Phase 4 tests/docs (source_tool=gsd, 5 AC, 6 requirements)
 - `test-specs/speckit/02-speckit-feature-auth.md` - Webapp auth feature (source_tool=speckit, governed_by const-webapp-001, 6 AC)
 - `test-specs/speckit/03-speckit-feature-deploy.md` - Webapp deploy pipeline (source_tool=speckit, governed_by const-webapp-001, 5 AC)
 - `test-specs/speckit/04-speckit-feature-api.md` - Webapp REST API (source_tool=speckit, governed_by const-webapp-001, 5 AC, depends_on auth)

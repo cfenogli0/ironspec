@@ -116,7 +116,7 @@ researchers to surface solutions before committing to an approach.
 - **Language**: Python 3.11+, no LLM calls in core package -- pure Python only
 - **Dependencies**: pydantic, ruamel.yaml, click, pathlib, hashlib
 - **Vault**: Obsidian with Dataview plugin, vault boundary enforcement via `assert_vault_access`
-- **Skill**: Claude Code skill integrates with Purple Phoenix session model
+- **Skill**: Claude Code skill integrates with Project Firebird session model
 - **Test data**: Mix of real GSD/SpecKit specs and synthetic fixtures for edge cases
 
 ## Key Decisions

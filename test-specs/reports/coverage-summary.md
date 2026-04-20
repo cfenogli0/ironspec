@@ -2,7 +2,7 @@
 
 Generated for 12 spec(s).
 
-## gsd-claude-os-inventory-001
+## gsd-acme-platform-inventory-001
 
 | Field | Status | Confidence | Notes |
 |-------|--------|------------|-------|
@@ -39,7 +39,7 @@ Generated for 12 spec(s).
 
 **Summary:** 16 mapped, 0 warned, 10 unmapped, 4 extension
 
-## gsd-claude-os-config-001
+## gsd-acme-platform-config-001
 
 | Field | Status | Confidence | Notes |
 |-------|--------|------------|-------|
@@ -114,7 +114,7 @@ Generated for 12 spec(s).
 
 **Summary:** 16 mapped, 0 warned, 10 unmapped, 5 extension
 
-## gsd-claude-os-security-001
+## gsd-acme-platform-security-001
 
 | Field | Status | Confidence | Notes |
 |-------|--------|------------|-------|
@@ -151,7 +151,7 @@ Generated for 12 spec(s).
 
 **Summary:** 18 mapped, 0 warned, 8 unmapped, 4 extension
 
-## gsd-claude-os-tests-001
+## gsd-acme-platform-tests-001
 
 | Field | Status | Confidence | Notes |
 |-------|--------|------------|-------|

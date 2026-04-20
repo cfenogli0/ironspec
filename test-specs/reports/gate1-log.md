@@ -10,9 +10,9 @@
 
 ## Per-Spec Tracking
 
-### Spec 01: gsd-claude-os-inventory (GSD)
-- Source: GSD (claude-os Phase 1 -- Inventory)
-- File: test-specs/gsd/01-claude-os-inventory.md
+### Spec 01: gsd-acme-platform-inventory (GSD)
+- Source: GSD (acme-platform Phase 1 -- Inventory)
+- File: test-specs/gsd/01-acme-platform-inventory.md
 - New fields discovered: none
 - Fields promoted to core: none
 - Extensions used:
@@ -21,9 +21,9 @@
   - `roadmap_position` -- Contextual position in project roadmap
   - `execution_model` -- GSD execution concern (sequential/parallel)
 
-### Spec 02: gsd-claude-os-config (GSD)
-- Source: GSD (claude-os Phase 2 -- Config and Logging Foundation)
-- File: test-specs/gsd/02-claude-os-config.md
+### Spec 02: gsd-acme-platform-config (GSD)
+- Source: GSD (acme-platform Phase 2 -- Config and Logging Foundation)
+- File: test-specs/gsd/02-acme-platform-config.md
 - New fields discovered: none
 - Fields promoted to core: none
 - Extensions used:
@@ -44,9 +44,9 @@
   - `requirements` -- GSD requirement traceability IDs
   - `high_risk_items` -- GSD risk callouts per phase
 
-### Spec 04: gsd-claude-os-security (GSD)
-- Source: GSD (claude-os Phase 3 -- Security, Bugs, and Hardening)
-- File: test-specs/gsd/04-claude-os-security.md
+### Spec 04: gsd-acme-platform-security (GSD)
+- Source: GSD (acme-platform Phase 3 -- Security, Bugs, and Hardening)
+- File: test-specs/gsd/04-acme-platform-security.md
 - New fields discovered: none
 - Fields promoted to core: none
 - Extensions used:
@@ -55,9 +55,9 @@
   - `roadmap_position` -- Position in project roadmap
   - `requirements` -- GSD requirement traceability IDs (13 requirements)
 
-### Spec 05: gsd-claude-os-tests (GSD)
-- Source: GSD (claude-os Phase 4 -- Tests and Documentation)
-- File: test-specs/gsd/05-claude-os-tests.md
+### Spec 05: gsd-acme-platform-tests (GSD)
+- Source: GSD (acme-platform Phase 4 -- Tests and Documentation)
+- File: test-specs/gsd/05-acme-platform-tests.md
 - New fields discovered: none
 - Fields promoted to core: none
 - Extensions used:
@@ -185,7 +185,7 @@ The current IR design (PARS-01: "one IR node per phase") produces one flat spec 
 | VERIFICATION.md | 100-200 | Must-have truths, gap analysis, human verification items | **Lost** |
 | N × SUMMARY.md | 50-100 each | Execution results, deviations, self-checks | **Lost** |
 
-**Quantified example:** claude-os Phase 3 (Security) = 2,170 lines across 8 files. IR translation = 142 lines. **93% content loss.**
+**Quantified example:** acme-platform Phase 3 (Security) = 2,170 lines across 8 files. IR translation = 142 lines. **93% content loss.**
 
 ### What Survives vs What's Discarded
 

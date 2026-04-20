@@ -5,7 +5,7 @@
 
 **Date:** 2026-04-19
 **Phase:** 06-claude-code-skill
-**Areas discussed:** Skill execution model, Session & crash reports, Dry-run behavior, Purple Phoenix alignment
+**Areas discussed:** Skill execution model, Session & crash reports, Dry-run behavior, Project Firebird alignment
 
 ---
 
@@ -83,9 +83,9 @@
 
 ## Environment & Vault Path
 
-### Q7: Purple Phoenix alignment?
+### Q7: Project Firebird alignment?
 
-User interrupted the question to clarify: no Purple Phoenix dependency at all. The vault is just a directory of markdown files. Fully standalone.
+User interrupted the question to clarify: no Project Firebird dependency at all. The vault is just a directory of markdown files. Fully standalone.
 
 ### Q8: How to resolve vault path?
 

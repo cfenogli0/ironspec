@@ -63,7 +63,7 @@ source_tool: gsd
 source_file: .planning/ROADMAP.md
 imported_at: "2026-03-27T00:00:00Z"
 derived_from: null
-author: calibfenoglio
+author: the-calibrator
 extensions:
   tool: gsd
   data:
